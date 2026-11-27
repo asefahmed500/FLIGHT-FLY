@@ -63,7 +63,7 @@ export default function DashboardFavoritesPage() {
               <CardContent className="flex items-center gap-4 p-5">
                 {fav.dealImage ? (
                   <img
-                    src={fav.dealImage}
+                    src={fav.dealImage || undefined}
                     alt={fav.dealTitle}
                     className="size-20 rounded-xl object-cover"
                   />
@@ -81,7 +81,7 @@ export default function DashboardFavoritesPage() {
                     <Button
                       render={<Link href={fav.dealCategory === "destination" ? `/catalog/${fav.id}` : `/deals/${fav.id}`} />}
                       size="sm"
-                      className="h-8 text-xs bg-[#4F46E5]"
+                      className="h-8 text-xs bg-[#EA580C]"
                     >
                       View Deal <ArrowRight data-icon="inline-end" />
                     </Button>

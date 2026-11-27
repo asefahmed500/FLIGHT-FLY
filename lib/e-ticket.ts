@@ -13,17 +13,16 @@ export async function downloadETicket(booking: Booking, userEmail?: string | nul
   const W = doc.internal.pageSize.getWidth()
 
   // Header band
-  doc.setFillColor(15, 23, 42)
+  doc.setFillColor(234, 88, 12)
   doc.rect(0, 0, W, 90, "F")
   doc.setTextColor(255, 255, 255)
-  doc.setFont("helvetica", "bold")
+  doc.setFont("helvetica", "normal")
   doc.setFontSize(22)
   doc.text("FLIGHTFLY", 40, 45)
   doc.setFontSize(9)
-  doc.setFont("helvetica", "normal")
-  doc.setTextColor(251, 191, 36)
+  doc.setTextColor(255, 237, 213)
   doc.text("EXECUTIVE TRAVEL E-TICKET", 40, 63)
-  doc.setTextColor(148, 163, 184)
+  doc.setTextColor(255, 255, 255)
   doc.text("Official IATA & ATOL Accredited Agency", W - 40, 45, { align: "right" })
   doc.text("24/7 Concierge: +1 (800) 555-FLYFLY", W - 40, 63, { align: "right" })
 
@@ -38,7 +37,7 @@ export async function downloadETicket(booking: Booking, userEmail?: string | nul
   doc.setFillColor(r, g, b)
   doc.roundedRect(W - 150, 100, 110, 24, 12, 12, "F")
   doc.setTextColor(255, 255, 255)
-  doc.setFont("helvetica", "bold")
+  doc.setFont("helvetica", "normal")
   doc.setFontSize(10)
   doc.text(booking.status.toUpperCase(), W - 95, 116, { align: "center" })
 
@@ -70,7 +69,7 @@ export async function downloadETicket(booking: Booking, userEmail?: string | nul
     ["Class / Tier", booking.cabinClass],
     ["Payment", booking.paymentType === "card" ? "Credit / Debit Card" : "Corporate Invoice"],
     ["Account", userEmail || booking.userEmail],
-    ["Total Amount", booking.price],
+    ["Total Amount", booking.finalPrice || booking.price],
   ]
 
   const colX = [40, W / 2 + 10]
@@ -84,7 +83,7 @@ export async function downloadETicket(booking: Booking, userEmail?: string | nul
     doc.text(label.toUpperCase(), x, y)
     doc.setFontSize(11)
     doc.setTextColor(15, 23, 42)
-    doc.setFont("helvetica", "bold")
+    doc.setFont("helvetica", "normal")
     doc.text(String(value), x, y + 14)
     doc.setFont("helvetica", "normal")
     row++

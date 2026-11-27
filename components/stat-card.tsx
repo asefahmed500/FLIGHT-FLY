@@ -16,11 +16,11 @@ export function StatCard({ label, value, loading, hint, icon, iconClassName, cla
   return (
     <Card
       className={cn(
-        "rounded-xl border-slate-200/80 transition-all duration-200 hover:border-[#4F46E5]/30 hover:shadow-lg hover:shadow-slate-900/5",
+        "rounded-xl border-slate-200/80 transition-all duration-200 hover:border-[#EA580C]/30 hover:shadow-lg hover:shadow-slate-900/5",
         className
       )}
     >
-      <CardContent className="flex items-start justify-between gap-3 p-5">
+      <CardContent className="flex items-start justify-between gap-4 p-6">
         <div className="min-w-0">
           <p className="text-xs font-medium text-muted-foreground">{label}</p>
           <div className="mt-1.5 text-2xl font-semibold tracking-[-0.01em]">

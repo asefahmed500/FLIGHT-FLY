@@ -8,10 +8,11 @@ import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { StatCard } from "@/components/stat-card"
 import { DataErrorBanner } from "@/components/data-error-banner"
-import { DollarSign, FileText, Users, ShieldCheck, ArrowRight } from "lucide-react"
-import { useAllBookings, useUsers } from "@/lib/app-data"
+import { DollarSign, FileText, Users, ShieldCheck, ArrowRight, Check, X, CheckCircle2, Hourglass } from "lucide-react"
+import { useAllBookings, useUsers, setBookingStatus } from "@/lib/app-data"
 import { useAuth } from "@/lib/auth-context"
 import { cn } from "@/lib/utils"
+import { useState } from "react"
 import type { Booking } from "@/lib/types"
 import {
   Bar,
@@ -60,11 +61,28 @@ export default function AdminOverviewPage() {
   const { user } = useAuth()
   const { bookings, loading, error, refresh } = useAllBookings(user)
   const { users, loading: usersLoading } = useUsers(user)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [actionError, setActionError] = useState("")
 
   const approved = bookings.filter((b) => b.status === "approved")
   const pending = bookings.filter((b) => b.status === "pending")
+  const adminCount = users.filter((u) => u.role === "admin").length
   const revenue = approved.reduce((sum, b) => sum + gross(b), 0)
   const avgTicket = approved.length ? revenue / approved.length : 0
+
+  const queue = (b: Booking, status: "approved" | "rejected") => async () => {
+    if (!user) return
+    setBusy(b.id)
+    setActionError("")
+    try {
+      await setBookingStatus(user, b.id, status)
+      refresh()
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to update booking status.")
+    } finally {
+      setBusy(null)
+    }
+  }
 
   const monthly: Record<number, number> = {}
   approved.forEach((b) => {
@@ -77,16 +95,64 @@ export default function AdminOverviewPage() {
   const loadingAll = loading || usersLoading
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <Badge className="bg-amber-500 text-slate-950 font-semibold mb-2">ADMIN PRIVILEGE ACCESS</Badge>
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-[-0.01em]">Executive Travel Control Center</h1>
-        <p className="text-sm text-muted-foreground">Role-based dashboard secured by PostgreSQL + admin allowlist.</p>
+        <p className="text-sm text-muted-foreground">Live bookings, revenue and accounts — straight from PostgreSQL.</p>
       </div>
 
       <DataErrorBanner error={error} onRetry={refresh} context="revenue analytics" />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Approval queue — the one thing that needs an admin's decision */}
+      <Card className="rounded-lg">
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <Hourglass className="size-4 text-orange-500" /> Needs your review
+            </CardTitle>
+            <CardDescription>{loading ? "Syncing…" : `${pending.length} reservation(s) awaiting approval`}</CardDescription>
+          </div>
+          <Button render={<Link href="/admin/bookings?status=pending" />} size="sm" variant="outline">
+            Open queue <ArrowRight className="size-3.5" data-icon="inline-end" />
+          </Button>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <Skeleton className="h-24 w-full" />
+          ) : pending.length === 0 ? (
+            <div className="flex items-center gap-3 py-2 text-sm text-muted-foreground">
+              <CheckCircle2 className="size-5 text-emerald-500" /> All caught up — no pending reservations.
+            </div>
+          ) : (
+            <ul className="flex flex-col divide-y divide-border">
+              {pending.slice(0, 4).map((b) => (
+                <li key={b.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-semibold text-[#EA580C]">{b.refId}</span>
+                      <Badge variant="secondary" className="text-[10px] uppercase">{b.itemType}</Badge>
+                      {b.travelDate && <span className="text-xs text-muted-foreground">travel {b.travelDate}</span>}
+                    </div>
+                    <p className="mt-0.5 truncate text-sm font-medium">{b.passengerName} — {b.itemTitle}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="text-sm font-semibold text-emerald-600">{b.finalPrice || b.price}</span>
+                    <Button size="sm" className="h-8 bg-emerald-600 hover:bg-emerald-700" disabled={busy === b.id} onClick={queue(b, "approved")}>
+                      <Check className="size-3.5" data-icon="inline-start" /> Approve
+                    </Button>
+                    <Button size="sm" variant="outline" className="h-8 border-rose-200 text-rose-600 hover:bg-rose-50" disabled={busy === b.id} onClick={queue(b, "rejected")}>
+                      <X className="size-3.5" data-icon="inline-start" /> Reject
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {actionError && <p className="mt-2 text-xs font-medium text-rose-600">{actionError}</p>}
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Approved Revenue"
           value={loadingAll ? undefined : fmt(revenue)}
@@ -99,29 +165,30 @@ export default function AdminOverviewPage() {
           label="Total Reservations"
           value={loading ? undefined : bookings.length}
           loading={loading}
-          hint={<span className="text-blue-600 font-medium">{pending.length} awaiting review</span>}
+          hint={<span className="text-orange-600 font-medium">{pending.length} awaiting review</span>}
           icon={<FileText className="size-5" />}
-          iconClassName="bg-[#4F46E5]/10 text-[#4F46E5]"
+          iconClassName="bg-[#EA580C]/10 text-[#EA580C]"
         />
         <StatCard
           label="Active Users"
           value={usersLoading ? undefined : users.length}
           loading={usersLoading}
-          hint={<span className="text-amber-600 font-medium">Auth accounts synced</span>}
+          hint={<span className="text-orange-600 font-medium">Auth accounts synced</span>}
           icon={<Users className="size-5" />}
-          iconClassName="bg-amber-500/10 text-amber-500"
+          iconClassName="bg-orange-500/10 text-orange-500"
         />
         <StatCard
-          label="Security Status"
-          value={<span className="text-lg font-semibold text-emerald-700">rules_version = &apos;2&apos;</span>}
-          hint={<span className="text-emerald-600 font-medium">Role-Based Access Enforced</span>}
+          label="Admin Accounts"
+          value={usersLoading ? undefined : adminCount}
+          loading={usersLoading}
+          hint={<span className="text-emerald-600 font-medium">Allowlist + DB role enforced</span>}
           icon={<ShieldCheck className="size-5" />}
           iconClassName="bg-emerald-500/10 text-emerald-500"
         />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <Card className="rounded-xl lg:col-span-8">
+        <Card className="rounded-lg lg:col-span-8">
           <CardHeader>
             <CardTitle>Monthly Revenue Breakdown ($)</CardTitle>
             <CardDescription>Computed from approved bookings in PostgreSQL</CardDescription>
@@ -136,13 +203,13 @@ export default function AdminOverviewPage() {
               </div>
             ) : (
               <div className="h-72 w-full">
-                <ResponsiveContainer width="100%" height="100%" minHeight={280}>
+                <ResponsiveContainer width="100%" height={280} minWidth={0} debounce={80}>
                   <BarChart data={revenueData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                     <XAxis dataKey="month" stroke="#64748b" fontSize={12} />
                     <YAxis stroke="#64748b" fontSize={12} />
                     <Tooltip />
-                    <Bar dataKey="revenue" fill="#4F46E5" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="revenue" fill="#EA580C" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -150,7 +217,7 @@ export default function AdminOverviewPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-xl lg:col-span-4">
+        <Card className="rounded-lg lg:col-span-4">
           <CardHeader>
             <CardTitle>Platform Performance</CardTitle>
             <CardDescription>Live from PostgreSQL &amp; Auth SDK</CardDescription>
@@ -185,7 +252,7 @@ export default function AdminOverviewPage() {
       </div>
 
       {/* Recent reservations table */}
-      <Card className="rounded-xl">
+      <Card className="rounded-lg">
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle>Recent Reservations</CardTitle>
@@ -201,7 +268,7 @@ export default function AdminOverviewPage() {
           ) : bookings.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">No reservations yet.</p>
           ) : (
-            <Table>
+            <div className="overflow-x-auto">\n            <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Ref</TableHead>
@@ -217,7 +284,7 @@ export default function AdminOverviewPage() {
                   .slice(0, 5)
                   .map((b: Booking) => (
                     <TableRow key={b.id}>
-                      <TableCell className="font-mono text-xs font-semibold text-[#4F46E5]">{b.refId}</TableCell>
+                      <TableCell className="font-mono text-xs font-semibold text-[#EA580C]">{b.refId}</TableCell>
                       <TableCell className="font-medium">{b.passengerName}</TableCell>
                       <TableCell>
                         <p className="font-medium">{b.itemTitle}</p>
@@ -239,7 +306,7 @@ export default function AdminOverviewPage() {
                           className={cn(
                             "capitalize",
                             b.status === "approved" && "bg-emerald-50 text-emerald-700 border-emerald-200",
-                            b.status === "pending" && "bg-amber-50 text-amber-700 border-amber-200",
+                            b.status === "pending" && "bg-orange-50 text-orange-700 border-orange-200",
                             b.status === "rejected" && "bg-rose-50 text-rose-700 border-rose-200",
                             b.status === "cancelled" && "bg-slate-100 text-slate-600 border-slate-200"
                           )}
@@ -250,7 +317,7 @@ export default function AdminOverviewPage() {
                     </TableRow>
                   ))}
               </TableBody>
-            </Table>
+            </Table>\n            </div>
           )}
         </CardContent>
       </Card>

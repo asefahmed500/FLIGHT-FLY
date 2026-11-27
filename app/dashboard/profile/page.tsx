@@ -81,7 +81,7 @@ export default function DashboardProfilePage() {
               <h2 className="text-lg font-semibold tracking-[-0.01em]">
                 {profile?.displayName || user?.email?.split("@")[0] || "VIP Traveler"}
               </h2>
-              <Badge className={role === "admin" ? "bg-amber-500 text-slate-950 uppercase" : "bg-[#4F46E5] text-white uppercase"}>
+              <Badge className={role === "admin" ? "bg-orange-500 text-slate-950 uppercase" : "bg-[#EA580C] text-white uppercase"}>
                 <ShieldCheck data-icon="inline-start" /> {role}
               </Badge>
             </div>
@@ -92,7 +92,7 @@ export default function DashboardProfilePage() {
           <div className="grid grid-cols-3 gap-3 sm:w-72">
             {stats.map((s) => (
               <div key={s.label} className="flex flex-col items-center gap-1 rounded-xl bg-muted/60 px-3 py-3 text-center">
-                <s.icon className="size-4 text-[#4F46E5]" />
+                <s.icon className="size-4 text-[#EA580C]" />
                 <span className="text-lg font-semibold leading-none">{s.value}</span>
                 <span className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">{s.label}</span>
               </div>
@@ -125,7 +125,7 @@ export default function DashboardProfilePage() {
           </FieldGroup>
           <Separator className="my-5" />
           <div className="flex items-center gap-3">
-            <Button onClick={saveName} disabled={saving || !name.trim()} className="bg-[#4F46E5] hover:bg-[#111111]">
+            <Button onClick={saveName} disabled={saving || !name.trim()} className="bg-[#EA580C] hover:bg-[#111111]">
               {saving ? (
                 <>
                   <Loader2 className="animate-spin" data-icon="inline-start" /> Saving…

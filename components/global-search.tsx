@@ -227,7 +227,7 @@ export function GlobalSearch({ className, inputClassName }: { className?: string
         placeholder="Search destinations, tours, hotels…"
         aria-label="Search FlightFly"
         className={cn(
-          "h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-[13px] font-normal text-[#111111] outline-none transition-colors placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/15 [&::-webkit-search-cancel-button]:hidden",
+          "h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-[13px] font-normal text-[#111111] outline-none transition-colors placeholder:text-slate-400 focus:border-[#EA580C] focus:bg-white focus:ring-2 focus:ring-[#EA580C]/15 [&::-webkit-search-cancel-button]:hidden",
           inputClassName
         )}
       />
@@ -243,7 +243,7 @@ export function GlobalSearch({ className, inputClassName }: { className?: string
           ) : !hasQuery ? (
             <div className="p-3">
               <p className="mb-2 flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                <Sparkles className="h-3.5 w-3.5 text-amber-500" /> Trending searches
+                <Sparkles className="h-3.5 w-3.5 text-orange-500" /> Trending searches
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {TRENDING.map((t) => (
@@ -254,7 +254,7 @@ export function GlobalSearch({ className, inputClassName }: { className?: string
                       setQuery(t)
                       inputRef.current?.focus()
                     }}
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#4F46E5]/40 hover:bg-white hover:text-[#4F46E5]"
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-[#EA580C]/40 hover:bg-white hover:text-[#EA580C]"
                   >
                     {t}
                   </button>
@@ -285,12 +285,12 @@ export function GlobalSearch({ className, inputClassName }: { className?: string
                         i === activeIdx ? "bg-slate-100" : "hover:bg-slate-50"
                       )}
                     >
-                      <img src={hit.image} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
+                      <img src={hit.image || undefined} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13px] font-semibold text-[#111111]">{hit.title}</span>
                         <span className="block truncate text-xs text-slate-500">{hit.subtitle}</span>
                       </span>
-                      <span className="flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+                      <span className="flex shrink-0 items-center gap-1 rounded-sm bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
                         <hit.icon className="h-3 w-3" /> {hit.typeLabel}
                       </span>
                     </Link>
@@ -303,7 +303,7 @@ export function GlobalSearch({ className, inputClassName }: { className?: string
                 </span>
                 <button
                   type="button"
-                  className="font-medium text-[#4F46E5] hover:underline"
+                  className="font-medium text-[#EA580C] hover:underline"
                   onClick={() => query.trim() && go(`/deals?q=${encodeURIComponent(query.trim())}`)}
                 >
                   See all results

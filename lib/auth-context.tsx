@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useEffect, useState } from "react"
+import React, { createContext, useContext, useEffect, useRef, useState } from "react"
 import {
   User as FirebaseUser,
   onAuthStateChanged,
@@ -63,7 +63,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Sync (or create) the user's profile from their Auth identity.
   // Firebase Auth stays the identity source; the row lives in PostgreSQL via Prisma.
-  const syncUserProfile = async (firebaseUser: FirebaseUser) => {
+  const syncedUidRef = useRef<string | null>(null)
+
+  const syncUserProfile = async (firebaseUser: FirebaseUser, force = false) => {
+    if (!force && syncedUidRef.current === firebaseUser.uid) return
+    syncedUidRef.current = firebaseUser.uid
     try {
       const { user: dbUser } = await apiSyncUser(firebaseUser)
       // Allowlist always wins (admins can never be downgraded by a stale row).
@@ -110,7 +114,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signInWithEmail = async (email: string, pass: string) => {
     const res = await signInWithEmailAndPassword(auth, email, pass)
     if (res.user) {
-      await syncUserProfile(res.user)
+      await syncUserProfile(res.user, true)
     }
   }
 
@@ -122,13 +126,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (name.trim()) {
         await firebaseUpdateProfile(res.user, { displayName: name.trim() }).catch(() => {})
       }
-      await syncUserProfile(res.user)
+      await syncUserProfile(res.user, true)
     }
   }
 
   const refreshProfile = async () => {
     if (user) {
-      await syncUserProfile(user)
+      await syncUserProfile(user, true)
     }
   }
 

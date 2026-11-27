@@ -47,7 +47,7 @@ const bookingSchema = z.object({
 type BookingFormValues = z.infer<typeof bookingSchema>
 
 const TYPE_META: Record<BookingItemType, { icon: LucideIcon; optionLabel: string; options: string[] }> = {
-  flight: { icon: Plane, optionLabel: "Service Class / Preference", options: ["Executive Business Class", "First Class Suite VIP", "Premium Economy"] },
+  flight: { icon: Plane, optionLabel: "Service Class / Preference", options: ["Business Class", "First Class", "Premium Economy", "Economy"] },
   hotel: { icon: Building2, optionLabel: "Room Tier", options: ["Ocean View Suite", "Presidential Suite", "Garden Villa"] },
   tour: { icon: Compass, optionLabel: "Tour Group Type", options: ["Private Guided", "Small Group", "VIP Express"] },
   package: { icon: Package, optionLabel: "Package Tier", options: ["Signature Package", "Executive Package", "Elite Package"] },
@@ -117,8 +117,26 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
   const meta = TYPE_META[itemType]
 
   useEffect(() => {
-    if (item) {
-      setValue("cabinClass", TYPE_META[item.type ?? "flight"].options[0])
+    if (!item) return
+    const metaOptions = TYPE_META[item.type ?? "flight"].options
+    setValue("cabinClass", metaOptions[0])
+    // Deep-check: if the user arrived via the hero search, prefill travelers,
+    // cabin class and travel date from the search URL.
+    try {
+      const p = new URLSearchParams(window.location.search)
+      const m = (p.get("guests") ?? p.get("class") ?? "").match(/\d+/)
+      if (m) setValue("guests", String(Math.min(12, Math.max(1, parseInt(m[0], 10)))))
+
+      const date = p.get("date") ?? p.get("checkin") ?? ""
+      if (/^\d{4}-\d{2}-\d{2}$/.test(date)) setValue("travelDate", date)
+
+      const part = (p.get("class") ?? "").split(",").pop()?.trim().toLowerCase() ?? ""
+      if (part) {
+        const match = metaOptions.find((o) => o.toLowerCase() === part)
+        if (match) setValue("cabinClass", match)
+      }
+    } catch {
+      // Prefill is best-effort — the form still works without it.
     }
   }, [item, setValue])
 
@@ -221,15 +239,27 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleReset()}>
-      <DialogContent className="sm:max-w-[560px] p-0 overflow-y-auto max-h-[92dvh] bg-white border-slate-200 shadow-2xl rounded-2xl">
+      <DialogContent
+        showCloseButton={false}
+        className="sm:max-w-[560px] p-0 overflow-y-auto max-h-[92dvh] bg-white border-slate-200 shadow-2xl rounded-xl"
+      >
         <div className="bg-[#111111] p-5 text-white relative">
           <div className="flex items-center justify-between mb-2">
-            <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30 font-medium">
+            <Badge className="bg-orange-500/20 text-orange-300 border-orange-500/30 font-medium">
               <ShieldCheck className="w-3.5 h-3.5 mr-1" /> Best Price Guaranteed
             </Badge>
+            <div className="flex items-center gap-1.5 text-[10px] font-medium" aria-label="Booking steps">
+              <span className={`rounded-md px-2 py-0.5 ${step === "details" ? "bg-white/20 text-white" : "text-slate-400"}`}>
+                1 · Details
+              </span>
+              <span className="text-slate-500">→</span>
+              <span className={`rounded-md px-2 py-0.5 ${step === "confirmation" ? "bg-white/20 text-white" : "text-slate-400"}`}>
+                2 · Confirmation
+              </span>
+            </div>
           </div>
           <DialogTitle className="text-xl font-semibold tracking-[-0.01em] text-white flex items-center gap-2">
-            {(() => { const Icon = meta.icon; return <Icon className="w-5 h-5 text-amber-400" /> })()}
+            {(() => { const Icon = meta.icon; return <Icon className="w-5 h-5 text-orange-400" /> })()}
             {item.title}
           </DialogTitle>
           {item.subtitle && <DialogDescription className="text-slate-300 text-xs mt-1 font-normal">{item.subtitle}</DialogDescription>}
@@ -243,8 +273,8 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
                 <p className="text-xs text-slate-500 font-medium uppercase tracking-wider">Selected Reservation</p>
                 <p className="text-base font-semibold text-[#111111] mt-0.5">{item.title}</p>
                 {item.rating && (
-                  <div className="flex items-center gap-1 mt-1 text-xs text-amber-600 font-medium">
-                    <Star className="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" /> {item.rating} Executive Rating
+                  <div className="flex items-center gap-1 mt-1 text-xs text-orange-600 font-medium">
+                    <Star className="w-3.5 h-3.5 fill-orange-400 stroke-orange-400" /> {item.rating} Executive Rating
                   </div>
                 )}
               </div>
@@ -253,12 +283,12 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
                 {promo ? (
                   <>
                     <p className="text-xs font-medium text-slate-400 line-through">{item.price}</p>
-                    <p className="text-xl font-semibold text-[#4F46E5]">{discountedPrice}</p>
+                    <p className="text-xl font-semibold text-[#EA580C]">{discountedPrice}</p>
                     <p className="text-[10px] font-semibold text-emerald-600">{promo.code} · -{promo.percentOff}%</p>
                   </>
                 ) : (
                   <>
-                    <p className="text-xl font-semibold text-[#4F46E5]">{item.price}</p>
+                    <p className="text-xl font-semibold text-[#EA580C]">{item.price}</p>
                     {item.originalPrice && (
                       <p className="text-xs font-medium text-slate-400 line-through">{item.originalPrice}</p>
                     )}
@@ -289,9 +319,9 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                     placeholder="e.g. FLYGOLD45"
-                    className="h-10 border-slate-200 font-mono text-xs uppercase"
+                    className="h-9 border-slate-200 font-mono text-xs uppercase"
                   />
-                  <Button type="button" variant="outline" onClick={applyPromo} disabled={!promoInput.trim() || promoChecking} className="h-10 shrink-0 border-slate-200 text-xs font-medium">
+                  <Button type="button" variant="outline" onClick={applyPromo} disabled={!promoInput.trim() || promoChecking} className="h-9 shrink-0 border-slate-200 text-xs font-medium">
                     {promoChecking ? "Checking…" : "Apply"}
                   </Button>
                 </div>
@@ -320,7 +350,7 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
                     id="b-name"
                     placeholder="e.g. Eleanor Vance"
                     {...register("passengerName")}
-                    className="pl-9 h-10 border-slate-200 font-normal"
+                    className="pl-9 h-9 border-slate-200 font-normal"
                   />
                 </div>
                 {errors.passengerName && (
@@ -335,7 +365,7 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
                   type="email"
                   placeholder="name@domain.com"
                   {...register("email")}
-                  className="h-10 border-slate-200 font-normal"
+                  className="h-9 border-slate-200 font-normal"
                 />
                 {errors.email && (
                   <p className="text-xs text-rose-500 font-medium">{errors.email.message}</p>
@@ -353,7 +383,7 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
                   type="tel"
                   placeholder="+1 555 000 1234"
                   {...register("phone")}
-                  className="pl-9 h-10 border-slate-200 font-normal"
+                  className="pl-9 h-9 border-slate-200 font-normal"
                 />
               </div>
               {errors.phone && (
@@ -372,7 +402,7 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
                     type="date"
                     min={new Date().toISOString().split("T")[0]}
                     {...register("travelDate")}
-                    className="pl-9 h-10 border-slate-200 font-normal"
+                    className="pl-9 h-9 border-slate-200 font-normal"
                   />
                 </div>
                 {errors.travelDate && (
@@ -390,7 +420,7 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
                     min={1}
                     max={12}
                     {...register("guests")}
-                    className="pl-9 h-10 border-slate-200 font-normal"
+                    className="pl-9 h-9 border-slate-200 font-normal"
                   />
                 </div>
                 {errors.guests && (
@@ -409,7 +439,7 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
                     id="b-nationality"
                     placeholder="e.g. United States"
                     {...register("nationality")}
-                    className="pl-9 h-10 border-slate-200 font-normal"
+                    className="pl-9 h-9 border-slate-200 font-normal"
                   />
                 </div>
                 {errors.nationality && (
@@ -425,7 +455,7 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
                     id="b-passport"
                     placeholder="P12345678"
                     {...register("passportNumber")}
-                    className="pl-9 h-10 border-slate-200 font-normal"
+                    className="pl-9 h-9 border-slate-200 font-normal"
                   />
                 </div>
               </div>
@@ -447,7 +477,7 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-slate-700">{meta.optionLabel}</Label>
               <Select value={currentCabinClass} onValueChange={(val) => val && setValue("cabinClass", val)}>
-                <SelectTrigger className="h-10 border-slate-200 font-normal text-xs">
+                <SelectTrigger className="h-9 border-slate-200 font-normal text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-white">
@@ -464,10 +494,10 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
               <div className="grid grid-cols-2 gap-3">
                 <div
                   onClick={() => setValue("paymentType", "card")}
-                  className={`border p-3.5 rounded-xl flex items-center justify-between cursor-pointer transition-all ${currentPaymentType === "card" ? "border-[#4F46E5] bg-blue-50/50 shadow-sm" : "border-slate-200 hover:border-slate-300"}`}
+                  className={`border p-3.5 rounded-xl flex items-center justify-between cursor-pointer transition-all ${currentPaymentType === "card" ? "border-[#EA580C] bg-orange-50/50 shadow-sm" : "border-slate-200 hover:border-slate-300"}`}
                 >
                   <div className="flex items-center gap-2">
-                    <CreditCard className="w-4 h-4 text-[#4F46E5]" />
+                    <CreditCard className="w-4 h-4 text-[#EA580C]" />
                     <span className="text-xs font-medium text-[#111111]">Credit / Debit Card</span>
                   </div>
                   <span className="text-[10px] text-emerald-600 font-medium">Instant</span>
@@ -475,7 +505,7 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
 
                 <div
                   onClick={() => setValue("paymentType", "invoice")}
-                  className={`border p-3.5 rounded-xl flex items-center justify-between cursor-pointer transition-all ${currentPaymentType === "invoice" ? "border-[#4F46E5] bg-blue-50/50 shadow-sm" : "border-slate-200 hover:border-slate-300"}`}
+                  className={`border p-3.5 rounded-xl flex items-center justify-between cursor-pointer transition-all ${currentPaymentType === "invoice" ? "border-[#EA580C] bg-orange-50/50 shadow-sm" : "border-slate-200 hover:border-slate-300"}`}
                 >
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-slate-600" />
@@ -489,10 +519,10 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
             <Separator />
 
             <div className="flex items-center justify-between pt-1">
-              <Button type="button" variant="outline" onClick={onClose} className="h-11 px-5 border-slate-200 font-medium">
+              <Button type="button" variant="outline" onClick={handleReset} className="h-9 px-4 border-slate-200 font-medium">
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSubmitting} className="h-10 px-7 bg-[#D97706] hover:bg-[#B45309] text-white font-semibold shadow-lg shadow-amber-600/20">
+              <Button type="submit" disabled={isSubmitting} className="h-9 px-6 bg-[#F97316] hover:bg-[#C2410C] text-white font-semibold">
                 {isSubmitting ? "Processing..." : "Confirm & Reserve Ticket"}
               </Button>
             </div>
@@ -509,7 +539,7 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
             {finalPrice && finalPrice !== item.price && (
               <p className="text-sm">
                 <span className="text-slate-400 line-through mr-1.5">{item.price}</span>
-                <span className="font-semibold text-[#4F46E5]">{finalPrice}</span>
+                <span className="font-semibold text-[#EA580C]">{finalPrice}</span>
                 {promo && <span className="ml-1.5 text-[10px] font-semibold text-emerald-600">{promo.code} applied</span>}
               </p>
             )}
@@ -517,7 +547,7 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
               Track status in your dashboard — updates land in your notifications bell.
             </p>
             <div className="pt-4 flex items-center justify-center gap-3">
-              <Button render={<Link href="/dashboard/bookings" />} onClick={handleReset} className="bg-[#111111] hover:bg-[#4F46E5] text-white px-6 h-11 font-medium">
+              <Button render={<Link href="/dashboard/bookings" />} onClick={handleReset} className="bg-[#111111] hover:bg-[#EA580C] text-white px-6 h-9 font-medium">
                 View My Booking
               </Button>
               <Button
@@ -551,7 +581,7 @@ export function BookingModal({ isOpen, onClose, item }: BookingModalProps) {
                     user?.email
                   )
                 }}
-                className="border-slate-200 px-4 h-11 font-medium flex items-center gap-1.5"
+                className="border-slate-200 px-4 h-9 font-medium flex items-center gap-1.5"
               >
                 <Download className="w-4 h-4 text-slate-600" /> E-Ticket PDF
               </Button>

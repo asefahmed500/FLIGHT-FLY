@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <div className="mb-8 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4F46E5]/10 text-[#4F46E5]">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EA580C]/10 text-[#EA580C]">
           <ShieldCheck className="h-5 w-5" />
         </div>
         <div>
@@ -45,7 +45,7 @@ export default function PrivacyPage() {
           <h2 className="mb-2 font-semibold text-slate-900">4. Your rights</h2>
           <p>
             You may update your profile at any time from your dashboard. For deletion requests, contact{" "}
-            <a href="mailto:concierge@flightfly.com" className="text-[#4F46E5] underline">
+            <a href="mailto:concierge@flightfly.com" className="text-[#EA580C] underline">
               concierge@flightfly.com
             </a>
             .

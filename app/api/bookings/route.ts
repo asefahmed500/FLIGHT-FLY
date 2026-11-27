@@ -100,14 +100,22 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Admin access required." }, { status: 403 })
   }
 
-  // Admin listing: optional pagination + CSV export.
-  const take = Math.min(Number(url.searchParams.get("take") ?? 0) || 100, 200)
+  // Admin listing: optional pagination, full dump (?take=all), CSV export.
+  const takeParam = url.searchParams.get("take")
+  const takeAll = takeParam === "all"
+  const take = takeAll ? undefined : Math.min(Number(takeParam ?? 0) || 100, 200)
   const page = Math.max(Number(url.searchParams.get("page") ?? 1), 1)
-  const skip = (page - 1) * take
+  const skip = takeAll ? undefined : (page - 1) * (take as number)
 
   if (url.searchParams.get("format") === "csv") {
     const rows = await db.booking.findMany({ orderBy: { createdAt: "desc" } })
-    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`
+    // Quote + neutralize leading =, +, -, @ (and tab/CR) so spreadsheet apps
+    // cannot interpret exported cells as formulas (CSV injection).
+    const esc = (v: unknown) => {
+      let s = String(v ?? "").replace(/"/g, '""')
+      if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`
+      return `"${s}"`
+    }
     const header = "refId,createdAt,status,itemType,itemTitle,passengerName,email,phone,travelDate,guests,nationality,price,promoCode,finalPrice"
     const lines = rows.map((b) =>
       [
@@ -308,5 +316,5 @@ export async function POST(req: Request) {
 
   await Promise.all([notify, adminNotify])
 
-  return NextResponse.json({ id: booking.id, refId }, { status: 201 })
+  return NextResponse.json({ id: booking.id, refId, finalPrice }, { status: 201 })
 }

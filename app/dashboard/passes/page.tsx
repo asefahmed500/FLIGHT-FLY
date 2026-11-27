@@ -42,88 +42,74 @@ function PassCard({ pass, email }: { pass: Booking; email?: string | null }) {
   ]
 
   return (
-    <Card className="relative overflow-hidden rounded-xl border-slate-800 bg-[#111111] text-white p-0">
-      {/* Amber edge accent */}
-      <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-amber-400 to-[#D97706]" />
+    <div className="overflow-hidden rounded-xl bg-white shadow-sm">
+      <div className="ff-orange-gradient flex flex-wrap items-center justify-between gap-2 px-6 py-4 text-white">
+        <span className="flex items-center gap-2 text-sm">
+          <FlightFlyMark className="size-5" /> FlightFly
+        </span>
+        <span className="text-[10px] uppercase tracking-[0.2em]">Digital travel pass</span>
+      </div>
 
       <CardContent className="p-0">
-        <div className="grid gap-0 sm:grid-cols-[1fr_auto]">
-
-          {/* Left: pass details */}
-          <div className="flex flex-col gap-5 p-6 pl-8">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-white/10">
-                  <FlightFlyMark className="size-4 text-amber-400" />
-                </div>
-                <div className="leading-tight">
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">FlightFly Digital Pass</p>
-                  <p className="text-[11px] text-emerald-400 flex items-center gap-1">
-                    <span className="size-1.5 rounded-full bg-emerald-400" /> Approved — valid for travel
-                  </p>
-                </div>
-              </div>
-              <Badge className="shrink-0 bg-amber-400 text-slate-950 font-bold text-[10px] uppercase tracking-wide">
+        <div className="grid gap-0 sm:grid-cols-[1fr_230px]">
+          {/* Pass details — sourced from the bookings API only */}
+          <div className="flex flex-col gap-5 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="flex items-center gap-1.5 text-xs text-[#EA580C]">
+                <span className="size-1.5 rounded-full bg-[#EA580C]" /> Confirmed · {pass.status}
+              </p>
+              <Badge variant="outline" className="border-[#EA580C]/25 text-[10px] uppercase tracking-wide text-[#EA580C]">
                 {pass.cabinClass || "Pass"}
               </Badge>
             </div>
 
             <div>
-              <h3 className="text-lg font-semibold leading-snug tracking-[-0.01em] text-white line-clamp-1">
-                {pass.itemTitle}
-              </h3>
-              <p className="mt-1 font-mono text-2xl font-bold tracking-[0.2em] text-amber-300">
-                {pass.refId}
-              </p>
-              <p className="mt-0.5 text-xs text-slate-400">
-                Primary guest: <span className="font-medium text-slate-200">{pass.passengerName}</span>
+              <h3 className="text-xl leading-snug text-[#3B2317] line-clamp-1">{pass.itemTitle}</h3>
+              <p className="mt-1 font-mono text-lg tracking-[0.2em] text-[#8A6A55]">{pass.refId}</p>
+              <p className="mt-1 text-xs text-[#8A6A55]">
+                Primary guest: <span className="text-[#3B2317]">{pass.passengerName}</span>
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-4">
               {meta.map((m) => (
                 <div key={m.label} className="flex items-center gap-2.5">
-                  <m.icon className="size-3.5 shrink-0 text-amber-400/80" />
+                  <m.icon className="size-3.5 shrink-0 text-[#EA580C]" />
                   <div className="min-w-0 leading-tight">
-                    <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">{m.label}</p>
-                    <p className="truncate text-xs font-medium text-slate-200">{m.value}</p>
+                    <p className="text-[9px] uppercase tracking-wider text-[#8A6A55]">{m.label}</p>
+                    <p className="truncate text-xs text-[#3B2317]">{m.value}</p>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right: QR tear-off stub */}
-          <div className="relative border-t border-dashed border-slate-700 sm:border-t-0 sm:border-l">
-            {/* Notches */}
-            <span className="absolute -top-2 left-1/2 hidden size-4 -translate-x-1/2 rounded-full bg-background sm:block" />
-            <span className="absolute -bottom-2 left-1/2 hidden size-4 -translate-x-1/2 rounded-full bg-background sm:block" />
-
-            <div className="flex h-full flex-col items-center justify-center gap-3 p-6 sm:w-52">
-              <div className="flex h-36 w-36 items-center justify-center rounded-xl bg-white p-2 shadow-lg">
-                {qr ? (
-                  <img src={qr} alt={`QR code for booking ${pass.refId}`} className="h-full w-full" />
-                ) : (
-                  <Skeleton className="h-full w-full rounded-md" />
-                )}
-              </div>
-              <p className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                <ScanLine className="size-3 text-amber-400/80" /> Scan at check-in
-              </p>
-              <Button
-                size="sm"
-                className="w-full bg-[#D97706] text-xs font-semibold text-white hover:bg-[#B45309]"
-                onClick={() => downloadETicket(pass, email)}
-              >
-                <Download data-icon="inline-start" /> E-Ticket PDF
-              </Button>
-              <p className="text-center text-[10px] leading-snug text-slate-500 break-all">{email || pass.userEmail}</p>
+          {/* Scan stub */}
+          <div className="flex flex-col items-center justify-center gap-3 bg-[#FFF8F1] p-6">
+            <div className="flex h-32 w-32 items-center justify-center rounded-xl bg-white p-2 shadow-sm">
+              {qr ? (
+                <img src={qr} alt={`QR code for booking ${pass.refId}`} className="h-full w-full" />
+              ) : (
+                <Skeleton className="h-full w-full rounded-md" />
+              )}
             </div>
+            <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-[#EA580C]">
+              <ScanLine className="size-3" /> Scan at check-in
+            </p>
+            <Button
+              size="sm"
+              className="w-full bg-[#EA580C] text-xs text-white hover:bg-[#C2410C]"
+              onClick={() => downloadETicket(pass, email)}
+            >
+              <Download data-icon="inline-start" /> E-Ticket PDF
+            </Button>
+            <p className="break-all text-center text-[10px] leading-snug text-[#8A6A55]">
+              {email || pass.userEmail}
+            </p>
           </div>
-
         </div>
       </CardContent>
-    </Card>
+    </div>
   )
 }
 

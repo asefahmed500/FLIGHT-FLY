@@ -17,14 +17,14 @@ export function CardCta({ detailsHref, actionLabel = "Book Now", onAction }: Car
         render={<Link href={detailsHref} />}
         variant="outline"
         size="sm"
-        className="h-9 flex-1 border-slate-200 bg-white text-xs font-medium text-[#111111] hover:bg-slate-50 hover:text-[#4F46E5]"
+        className="h-9 flex-1 border-slate-200 bg-white text-xs font-medium text-[#111111] hover:bg-slate-50 hover:text-[#EA580C]"
       >
         View Details
       </Button>
       <Button
         size="sm"
         onClick={onAction}
-        className="h-9 flex-1 bg-[#D97706] text-xs font-semibold text-white shadow-md transition-all hover:bg-[#B45309]"
+        className="h-9 flex-1 bg-[#F97316] text-xs font-semibold text-white shadow-md transition-all hover:bg-[#C2410C]"
       >
         {actionLabel} <ArrowRight className="h-3.5 w-3.5" data-icon="inline-end" />
       </Button>

@@ -3,14 +3,24 @@
 import { useCallback, useEffect, useState } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Input } from "@/components/ui/input"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Switch } from "@/components/ui/switch"
-import { TicketPercent, Plus, Loader2 } from "lucide-react"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { TicketPercent, Plus, Loader2, Trash2 } from "lucide-react"
 import type { PromoCodeInfo } from "@/lib/types"
 
 async function api<T>(path: string, user: { getIdToken: () => Promise<string> }, init?: RequestInit): Promise<T> {
@@ -92,10 +102,21 @@ export default function AdminPromosPage() {
     }
   }
 
-  const toggle = async (p: PromoCodeInfo) => {
+  const remove = async (p: PromoCodeInfo) => {
+    if (!user) return
+    setError("")
+    try {
+      await api(`/api/promos?id=${encodeURIComponent(p.id)}`, user, { method: "DELETE" })
+      await load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete promo.")
+    }
+  }
+
+  const toggle = async (p: PromoCodeInfo, active?: boolean) => {
     if (!user) return
     try {
-      await api("/api/promos", user, { method: "PATCH", body: JSON.stringify({ id: p.id, active: !p.active }) })
+      await api("/api/promos", user, { method: "PATCH", body: JSON.stringify({ id: p.id, active: active ?? !p.active }) })
       await load()
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update promo.")
@@ -103,12 +124,11 @@ export default function AdminPromosPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div>
-        <Badge className="mb-2 bg-[#4F46E5] font-semibold text-white">POSTGRES · PROMO CODES</Badge>
         <h1 className="text-2xl font-semibold tracking-[-0.01em]">Promo Code Manager</h1>
         <p className="text-sm text-muted-foreground">
-          Codes validated server-side at checkout — usage counts and pricing apply automatically.
+          Codes validated server-side at checkout — usage counts and discounts apply automatically.
         </p>
       </div>
 
@@ -118,7 +138,7 @@ export default function AdminPromosPage() {
       <Card className="rounded-xl">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Plus className="size-4 text-[#4F46E5]" /> Create / Update Code
+            <Plus className="size-4 text-[#EA580C]" /> Create / Update Code
           </CardTitle>
           <CardDescription>Upserts by code — creating an existing code updates its discount.</CardDescription>
         </CardHeader>
@@ -171,7 +191,7 @@ export default function AdminPromosPage() {
               </FieldDescription>
             </Field>
           </FieldGroup>
-          <Button onClick={create} disabled={creating || !code.trim()} className="mt-4 bg-[#4F46E5] hover:bg-[#111111]">
+          <Button onClick={create} disabled={creating || !code.trim()} className="mt-4 bg-[#EA580C] hover:bg-[#111111]">
             {creating ? (
               <>
                 <Loader2 className="animate-spin" data-icon="inline-start" /> Saving…
@@ -202,7 +222,7 @@ export default function AdminPromosPage() {
               No promo codes yet — create one above or run <code className="rounded bg-muted px-1">node scripts/seed-promos.mjs</code>.
             </p>
           ) : (
-            <Table>
+            <div className="overflow-x-auto">\n            <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Code</TableHead>
@@ -211,12 +231,13 @@ export default function AdminPromosPage() {
                   <TableHead>Expires</TableHead>
                   <TableHead className="text-right">Used</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {promos.map((p) => (
                   <TableRow key={p.id}>
-                    <TableCell className="font-mono text-xs font-bold text-[#4F46E5]">{p.code}</TableCell>
+                    <TableCell className="font-mono text-xs font-semibold text-[#EA580C]">{p.code}</TableCell>
                     <TableCell className="font-semibold text-emerald-600">-{p.percentOff}%</TableCell>
                     <TableCell className="max-w-[24ch] truncate text-xs text-muted-foreground">
                       {p.description ?? "—"}
@@ -225,22 +246,58 @@ export default function AdminPromosPage() {
                       {p.expiresAt
                         ? p.expiresAt < new Date().toISOString()
                           ? <span className="font-medium text-rose-600">Expired</span>
-                          : new Date(p.expiresAt).toLocaleDateString()
+                          : new Date(p.expiresAt).toLocaleDateString("en-US", { timeZone: "UTC" })
                         : "Never"}
                     </TableCell>
                     <TableCell className="text-right text-xs text-muted-foreground">{p.usageCount}×</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <Switch checked={p.active} onCheckedChange={() => toggle(p)} aria-label={`Toggle ${p.code}`} />
+                        <Switch checked={p.active} onCheckedChange={(checked) => toggle(p, checked)} aria-label={`Toggle ${p.code}`} />
                         <span className={p.active ? "text-xs font-medium text-emerald-600" : "text-xs font-medium text-slate-400"}>
                           {p.active ? "Active" : "Paused"}
                         </span>
                       </div>
                     </TableCell>
+                    <TableCell className="text-right">
+                      <AlertDialog>
+                        <AlertDialogTrigger
+                          render={
+                            <Button
+                              size="icon-sm"
+                              variant="ghost"
+                              aria-label={`Delete ${p.code}`}
+                              className="text-muted-foreground hover:text-destructive"
+                            />
+                          }
+                        >
+                          <Trash2 />
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Delete promo {p.code}?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              The code stops working at checkout. Bookings that already used it keep the recorded discount.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Keep it</AlertDialogCancel>
+                            <AlertDialogAction
+                              className="bg-rose-600 text-white hover:bg-rose-700"
+                              onClick={(e) => {
+                                e.preventDefault()
+                                remove(p)
+                              }}
+                            >
+                              Delete permanently
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>
+            </Table>\n            </div>
           )}
         </CardContent>
       </Card>

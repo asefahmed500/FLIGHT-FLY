@@ -1,6 +1,7 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { Suspense, useMemo, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useAllBookings, setBookingStatus, deleteBooking } from "@/lib/app-data"
 import { useAuth } from "@/lib/auth-context"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -22,7 +23,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { Check, X, Trash2, Search, FileText, Eye, Download, ChevronLeft, ChevronRight, Phone, Mail, CalendarDays, Users, Globe2, FileBadge, CreditCard, MessageSquare } from "lucide-react"
+import { Check, X, Ban, Trash2, Search, FileText, Eye, Download, ChevronLeft, ChevronRight, Phone, Mail, CalendarDays, Users, Globe2, FileBadge, CreditCard, MessageSquare } from "lucide-react"
 import { DataErrorBanner } from "@/components/data-error-banner"
 import type { Booking, BookingStatus } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -30,15 +31,17 @@ import { cn } from "@/lib/utils"
 const STATUS_OPTIONS = ["all", "pending", "approved", "rejected", "cancelled"] as const
 type StatusFilter = (typeof STATUS_OPTIONS)[number]
 
+const PAGE_SIZE = 25
+
 const STATUS_STYLES: Record<string, string> = {
-  pending: "bg-amber-50 text-amber-700 border-amber-200",
+  pending: "bg-orange-50 text-orange-700 border-orange-200",
   approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
   rejected: "bg-rose-50 text-rose-700 border-rose-200",
   cancelled: "bg-slate-100 text-slate-600 border-slate-200",
 }
 
 const STATUS_DOT: Record<string, string> = {
-  pending: "bg-amber-500",
+  pending: "bg-orange-500",
   approved: "bg-emerald-500",
   rejected: "bg-rose-500",
   cancelled: "bg-slate-400",
@@ -52,18 +55,34 @@ function statusBadge(status: string) {
   )
 }
 
-export default function AdminBookingsPage() {
+function BookingsInner() {
   const { user } = useAuth()
-  const { bookings, total, page, setPage, loading, error: loadError, refresh } = useAllBookings(user)
-  const [filter, setFilter] = useState<StatusFilter>("all")
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const { bookings, total, loading, error: loadError, refresh } = useAllBookings(user)
   const [query, setQuery] = useState("")
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState("")
   const [detail, setDetail] = useState<Booking | null>(null)
   const [exporting, setExporting] = useState(false)
 
-  const pageCount = Math.max(1, Math.ceil(total / 25))
+  // Status + page live in the URL so refresh, back/forward and direct links
+  // all restore the exact same view.
+  const statusParam = searchParams.get("status")
+  const filter: StatusFilter = (STATUS_OPTIONS as readonly string[]).includes(statusParam ?? "")
+    ? (statusParam as StatusFilter)
+    : "all"
+  const pageParam = Math.max(1, Number(searchParams.get("page")) || 1)
 
+  const setParams = (status: StatusFilter, nextPage: number) => {
+    const params = new URLSearchParams()
+    if (status !== "all") params.set("status", status)
+    if (nextPage > 1) params.set("page", String(nextPage))
+    const qs = params.toString()
+    router.replace(qs ? `/admin/bookings?${qs}` : "/admin/bookings", { scroll: false })
+  }
+
+  // Counts over the FULL dataset (bookings is fetched with ?take=all).
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: bookings.length }
     for (const s of STATUS_OPTIONS) if (s !== "all") c[s] = bookings.filter((b) => b.status === s).length
@@ -85,6 +104,14 @@ export default function AdminBookingsPage() {
     }
     return list
   }, [bookings, filter, query])
+
+  // Client-side pagination over the filtered set; clamp deep links (?page=99).
+  const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE))
+  const page = Math.min(pageParam, pageCount)
+  const paged = useMemo(
+    () => visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [visible, page]
+  )
 
   const act = (b: Booking, status: BookingStatus) => async () => {
     setBusy(b.id)
@@ -135,6 +162,45 @@ export default function AdminBookingsPage() {
     }
   }
 
+  const cancelDialog = (b: Booking, size: "sm" | "icon-sm" = "sm") => (
+    <AlertDialog>
+      <AlertDialogTrigger
+        render={
+          <Button
+            size={size}
+            variant="outline"
+            disabled={busy === b.id}
+            aria-label={`Cancel booking ${b.refId}`}
+            className={cn(size === "sm" ? "h-8 border-slate-200 text-slate-600 hover:bg-slate-50" : "text-muted-foreground hover:text-slate-600")}
+          />
+        }
+      >
+        <Ban className="size-3.5" />
+        {size === "sm" && "Cancel"}
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Cancel booking {b.refId}?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {b.passengerName}&apos;s reservation for {b.itemTitle} will be marked cancelled. The customer will see the updated status in their dashboard.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep booking</AlertDialogCancel>
+          <AlertDialogAction
+            className="bg-slate-700 text-white hover:bg-slate-800"
+            onClick={(e) => {
+              e.preventDefault()
+              act(b, "cancelled")()
+            }}
+          >
+            Cancel booking
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+
   const detailRows = detail
     ? [
         { icon: Phone, label: "Phone", value: detail.phone || "—" },
@@ -148,32 +214,31 @@ export default function AdminBookingsPage() {
     : []
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Badge className="mb-2 bg-[#4F46E5] font-semibold text-white">POSTGRES · REAL-TIME</Badge>
           <h1 className="text-2xl font-semibold tracking-[-0.01em]">Reservation Manager</h1>
-          <p className="text-sm text-muted-foreground">Approve, reject or cancel customer bookings — synced live from PostgreSQL.</p>
+          <p className="text-sm text-muted-foreground">Approve, reject or cancel customer bookings — synced from PostgreSQL.</p>
         </div>
-        <Button variant="outline" size="sm" onClick={exportCsv} disabled={exporting} className="h-9 border-slate-200 text-xs">
+        <Button variant="outline" size="sm" onClick={exportCsv} disabled={exporting} className="h-8 border-slate-200 text-xs">
           <Download data-icon="inline-start" /> {exporting ? "Exporting…" : "Export CSV"}
         </Button>
       </div>
 
-      {error && <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-600">{error}</div>}
+      {error && <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-600">{error}</div>}
 
       <DataErrorBanner error={loadError} onRetry={refresh} context="reservations" />
 
-      {/* Status filter chips with counts */}
+      {/* Status filter chips with full-dataset counts */}
       <div className="flex flex-wrap gap-2">
         {STATUS_OPTIONS.map((s) => (
           <button
             key={s}
-            onClick={() => setFilter(s)}
+            onClick={() => setParams(s, 1)}
             className={cn(
-              "flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition-all",
+              "flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors",
               filter === s
-                ? "border-[#4F46E5] bg-[#4F46E5] text-white shadow-md"
+                ? "border-[#EA580C] bg-[#EA580C] text-white"
                 : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
             )}
           >
@@ -181,7 +246,7 @@ export default function AdminBookingsPage() {
             <span className="capitalize">{s}</span>
             <span
               className={cn(
-                "rounded-full px-1.5 py-0.5 text-[10px] font-bold",
+                "rounded-sm px-1.5 py-0.5 text-[10px] font-semibold",
                 filter === s ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"
               )}
             >
@@ -191,11 +256,11 @@ export default function AdminBookingsPage() {
         ))}
       </div>
 
-      <Card className="rounded-xl">
+      <Card className="rounded-lg">
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <FileText className="size-4 text-[#4F46E5]" /> Reservations
+              <FileText className="size-4 text-[#EA580C]" /> Reservations
             </CardTitle>
             <CardDescription>
               {loading ? "Syncing…" : `${visible.length} shown · ${total} total`}
@@ -207,7 +272,7 @@ export default function AdminBookingsPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search ref, customer, item…"
-              className="h-10 pl-9"
+              className="h-9 pl-9"
             />
           </div>
         </CardHeader>
@@ -220,7 +285,7 @@ export default function AdminBookingsPage() {
             </div>
           ) : (
             <>
-              <Table>
+              <div className="overflow-x-auto">\n            <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     <TableHead>Ref</TableHead>
@@ -232,12 +297,12 @@ export default function AdminBookingsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {visible.map((b) => (
+                  {paged.map((b) => (
                     <TableRow key={b.id}>
                       <TableCell>
                         <button
                           onClick={() => setDetail(b)}
-                          className="font-mono text-xs font-semibold text-[#4F46E5] hover:underline"
+                          className="font-mono text-xs font-semibold text-[#EA580C] hover:underline"
                         >
                           {b.refId}
                         </button>
@@ -247,7 +312,7 @@ export default function AdminBookingsPage() {
                         <p className="text-xs text-muted-foreground">{b.userEmail}</p>
                       </TableCell>
                       <TableCell>
-                        <p className="font-medium">{b.itemTitle}</p>
+                        <p className="max-w-56 truncate font-medium">{b.itemTitle}</p>
                         <p className="text-xs uppercase tracking-wide text-muted-foreground">{b.itemType}</p>
                       </TableCell>
                       <TableCell>
@@ -268,7 +333,7 @@ export default function AdminBookingsPage() {
                             variant="ghost"
                             aria-label={`View ${b.refId} details`}
                             onClick={() => setDetail(b)}
-                            className="text-muted-foreground hover:text-[#4F46E5]"
+                            className="text-muted-foreground hover:text-[#EA580C]"
                           >
                             <Eye />
                           </Button>
@@ -282,6 +347,7 @@ export default function AdminBookingsPage() {
                               </Button>
                             </>
                           )}
+                          {(b.status === "pending" || b.status === "approved") && cancelDialog(b)}
                           <AlertDialog>
                             <AlertDialogTrigger
                               render={
@@ -307,7 +373,6 @@ export default function AdminBookingsPage() {
                                 <AlertDialogCancel>Keep it</AlertDialogCancel>
                                 <AlertDialogAction
                                   className="bg-rose-600 text-white hover:bg-rose-700"
-                                  render={<Button />}
                                   onClick={(e) => {
                                     e.preventDefault()
                                     remove(b)()
@@ -328,10 +393,10 @@ export default function AdminBookingsPage() {
                         <p className="text-sm font-medium text-muted-foreground">No bookings match your filters.</p>
                         <button
                           onClick={() => {
-                            setFilter("all")
                             setQuery("")
+                            setParams("all", 1)
                           }}
-                          className="mt-1 text-xs font-medium text-[#4F46E5] hover:underline"
+                          className="mt-1 text-xs font-medium text-[#EA580C] hover:underline"
                         >
                           Clear filters
                         </button>
@@ -339,19 +404,19 @@ export default function AdminBookingsPage() {
                     </TableRow>
                   )}
                 </TableBody>
-              </Table>
+              </Table>\n            </div>
 
               {/* Pagination */}
               {pageCount > 1 && (
                 <div className="mt-4 flex items-center justify-between">
                   <p className="text-xs text-muted-foreground">
-                    Page {page} of {pageCount}
+                    Page {page} of {pageCount} · {visible.length} results
                   </p>
                   <div className="flex gap-2">
-                    <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)} className="h-8 text-xs">
+                    <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setParams(filter, page - 1)} className="h-8 text-xs">
                       <ChevronLeft data-icon="inline-start" /> Prev
                     </Button>
-                    <Button variant="outline" size="sm" disabled={page >= pageCount} onClick={() => setPage(page + 1)} className="h-8 text-xs">
+                    <Button variant="outline" size="sm" disabled={page >= pageCount} onClick={() => setParams(filter, page + 1)} className="h-8 text-xs">
                       Next <ChevronRight data-icon="inline-end" />
                     </Button>
                   </div>
@@ -364,7 +429,7 @@ export default function AdminBookingsPage() {
 
       {/* Booking detail dialog */}
       <Dialog open={!!detail} onOpenChange={(open) => !open && setDetail(null)}>
-        <DialogContent className="sm:max-w-[520px] overflow-y-auto max-h-[92dvh] rounded-2xl bg-white p-0">
+        <DialogContent className="sm:max-w-[520px] overflow-y-auto max-h-[92dvh] rounded-xl bg-white p-0">
           {detail && (
             <>
               <div className="bg-[#111111] p-5 text-white">
@@ -390,7 +455,7 @@ export default function AdminBookingsPage() {
                 <div className="grid grid-cols-2 gap-x-4 gap-y-3">
                   {detailRows.map((r) => (
                     <div key={r.label} className="flex items-center gap-2.5">
-                      <r.icon className="size-3.5 shrink-0 text-[#4F46E5]" />
+                      <r.icon className="size-3.5 shrink-0 text-[#EA580C]" />
                       <div className="min-w-0 leading-tight">
                         <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">{r.label}</p>
                         <p className="truncate text-xs font-medium text-slate-800">{r.value}</p>
@@ -422,7 +487,7 @@ export default function AdminBookingsPage() {
                 </div>
 
                 {detail.specialRequests && (
-                  <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3">
+                  <div className="flex items-start gap-2.5 rounded-lg bg-slate-50 p-3">
                     <MessageSquare className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
                     <div>
                       <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">Special Requests</p>
@@ -433,11 +498,18 @@ export default function AdminBookingsPage() {
 
                 {detail.status === "pending" && (
                   <div className="flex gap-2">
-                    <Button size="sm" className="flex-1 bg-emerald-600 hover:bg-emerald-700" onClick={() => { act(detail, "approved")(); setDetail(null) }}>
+                    <Button size="sm" className="h-8 flex-1 bg-emerald-600 hover:bg-emerald-700" onClick={() => { act(detail, "approved")(); setDetail(null) }}>
                       <Check data-icon="inline-start" /> Approve
                     </Button>
-                    <Button size="sm" variant="outline" className="flex-1 border-rose-200 text-rose-600 hover:bg-rose-50" onClick={() => { act(detail, "rejected")(); setDetail(null) }}>
+                    <Button size="sm" variant="outline" className="h-8 flex-1 border-rose-200 text-rose-600 hover:bg-rose-50" onClick={() => { act(detail, "rejected")(); setDetail(null) }}>
                       <X data-icon="inline-start" /> Reject
+                    </Button>
+                  </div>
+                )}
+                {(detail.status === "pending" || detail.status === "approved") && (
+                  <div className="flex">
+                    <Button size="sm" variant="outline" className="h-8 w-full border-slate-200 text-slate-600 hover:bg-slate-50" onClick={() => { act(detail, "cancelled")(); setDetail(null) }}>
+                      <Ban data-icon="inline-start" /> Cancel booking
                     </Button>
                   </div>
                 )}
@@ -447,5 +519,13 @@ export default function AdminBookingsPage() {
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+export default function AdminBookingsPage() {
+  return (
+    <Suspense>
+      <BookingsInner />
+    </Suspense>
   )
 }

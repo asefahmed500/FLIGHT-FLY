@@ -25,7 +25,7 @@ import { DataErrorBanner } from "@/components/data-error-banner"
 import type { Booking } from "@/lib/types"
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: "bg-amber-50 text-amber-700 border-amber-200",
+  pending: "bg-orange-50 text-orange-700 border-orange-200",
   approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
   rejected: "bg-rose-50 text-rose-700 border-rose-200",
   cancelled: "bg-slate-100 text-slate-600 border-slate-200",
@@ -75,7 +75,6 @@ function CancelButton({ booking, onDone }: { booking: Booking; onDone: () => voi
           <AlertDialogCancel>Keep booking</AlertDialogCancel>
           <AlertDialogAction
             className="bg-rose-600 text-white hover:bg-rose-700"
-            render={<Button />}
             onClick={(e) => {
               e.preventDefault()
               cancel()
@@ -150,9 +149,11 @@ export default function DashboardBookingsPage() {
                     </div>
                     <div className="flex flex-col gap-2 sm:flex-row">
                       {booking.status === "pending" && <CancelButton booking={booking} onDone={refresh} />}
-                      <Button size="sm" variant="outline" onClick={() => downloadETicket(booking, user?.email)}>
-                        <Download className="size-3.5" data-icon="inline-start" /> E-Ticket
-                      </Button>
+                      {booking.status === "approved" && (
+                        <Button size="sm" variant="outline" onClick={() => downloadETicket(booking, user?.email)}>
+                          <Download className="size-3.5" data-icon="inline-start" /> E-Ticket
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </div>

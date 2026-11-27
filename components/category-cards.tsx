@@ -64,7 +64,7 @@ export function CategoryCards() {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#4F46E5] mb-2.5">
+            <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#EA580C] mb-2.5">
               <Sparkles className="w-3.5 h-3.5" /> Comprehensive Travel Categories
             </div>
             <h2 className="text-3xl sm:text-4xl font-semibold text-[#111111] tracking-[-0.01em]">
@@ -88,13 +88,13 @@ export function CategoryCards() {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/60 to-black/20" />
 
                     <CardContent className="relative z-10 flex h-full flex-col items-center justify-center gap-3 p-4 text-center">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/15 shadow-md backdrop-blur-md transition-colors group-hover/card:border-amber-500 group-hover/card:bg-amber-500">
-                        <IconComponent className="h-5 w-5 text-amber-300 transition-colors group-hover/card:text-white" />
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/15 shadow-md backdrop-blur-md transition-colors group-hover/card:border-orange-500 group-hover/card:bg-orange-500">
+                        <IconComponent className="h-5 w-5 text-orange-300 transition-colors group-hover/card:text-white" />
                       </div>
                       <h3 className="text-sm font-semibold leading-tight tracking-[-0.01em] text-white">
                         {cat.title}
                       </h3>
-                      <p className="text-xs font-semibold text-amber-400">{cat.price}</p>
+                      <p className="text-xs font-semibold text-orange-400">{cat.price}</p>
                     </CardContent>
                   </Card>
                 </TiltCard>

@@ -33,7 +33,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (loading || !user) {
     return (
       <div className="flex min-h-svh items-center justify-center bg-[#FAFAFA]">
-        <Spinner className="size-8 text-[#4F46E5]" />
+        <Spinner className="size-8 text-[#EA580C]" />
       </div>
     )
   }

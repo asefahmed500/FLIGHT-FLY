@@ -24,7 +24,7 @@ export function TicketsExperiences({ onBookItem }: TicketsExperiencesProps) {
     <section id="tickets-experiences" className="bg-white py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mb-12">
-          <div className="mb-2.5 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#D97706]">
+          <div className="mb-2.5 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#F97316]">
             <Ticket className="h-3.5 w-3.5" /> Tickets &amp; Experiences
           </div>
           <h2 className="text-3xl font-semibold tracking-[-0.01em] text-[#111111] sm:text-4xl">
@@ -48,9 +48,9 @@ export function TicketsExperiences({ onBookItem }: TicketsExperiencesProps) {
               <TiltCard className="h-full">
               <Card className="group flex h-full flex-col justify-between overflow-hidden rounded-xl bg-white shadow-sm transition-shadow duration-200 hover:shadow-xl">
                 <div className="relative h-44 overflow-hidden">
-                  <img src={ticket.image} alt={ticket.title} className="img-zoom h-full w-full object-cover" />
+                  <img src={ticket.image || undefined} alt={ticket.title} className="img-zoom h-full w-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                  <Badge className="absolute left-4 top-4 bg-amber-500 text-slate-950 font-semibold text-xs px-3 py-1 shadow-md">
+                  <Badge className="absolute left-4 top-4 bg-orange-500 text-slate-950 font-semibold text-xs px-3 py-1 shadow-md">
                     {ticket.badge}
                   </Badge>
                   {ticket.deal && <DealChip className="absolute right-4 top-4" />}
@@ -58,14 +58,14 @@ export function TicketsExperiences({ onBookItem }: TicketsExperiencesProps) {
 
 <CardContent className="flex flex-1 flex-col justify-between p-5">
                   <Link href={`/catalog/${ticket.id}`}>
-                    <h3 className="text-base font-semibold leading-snug tracking-[-0.01em] text-[#111111] transition-colors group-hover:text-[#4F46E5] line-clamp-1">
+                    <h3 className="text-base font-semibold leading-snug tracking-[-0.01em] text-[#111111] transition-colors group-hover:text-[#EA580C] line-clamp-1">
                       {ticket.title}
                     </h3>
                   </Link>
 
                   <div className="pt-3 mt-3 border-t border-slate-100">
                     <div className="mb-3">
-                      <span className="text-lg font-semibold text-[#4F46E5]">
+                      <span className="text-lg font-semibold text-[#EA580C]">
                         {ticket.price}
                         {ticket.originalPrice && (
                           <span className="ml-1.5 text-xs font-medium text-slate-400 line-through">{ticket.originalPrice}</span>

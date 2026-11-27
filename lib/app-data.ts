@@ -93,17 +93,16 @@ export function useMyBookings(user: User | null | undefined) {
 
 export function useAllBookings(user: User | null | undefined) {
   const [refreshKey, setRefreshKey] = useState(0)
-  const [page, setPage] = useState(1)
+  // Full dataset: the admin table paginates and filters client-side, so the
+  // status chips count every booking — not just the currently fetched page.
   const { data, loading, error } = useAppFetch<{ items: Booking[]; total: number }>(
     user,
-    user ? `/api/bookings?page=${page}&take=25` : null,
+    user ? "/api/bookings?take=all" : null,
     refreshKey
   )
   return {
     bookings: data?.items ?? [],
     total: data?.total ?? 0,
-    page,
-    setPage,
     loading,
     error,
     refresh: () => setRefreshKey((k) => k + 1),

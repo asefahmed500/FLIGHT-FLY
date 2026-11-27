@@ -29,7 +29,7 @@ export function Testimonials() {
 
         {/* Header */}
         <Reveal className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#4F46E5] mb-3 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-100">
+          <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#EA580C] mb-3 px-3 py-1 rounded-md bg-orange-50 border border-orange-100">
             <Sparkles className="w-3.5 h-3.5" /> Client Reviews & Ratings
           </div>
           <h2 className="text-3xl sm:text-4xl font-semibold text-[#111111] tracking-[-0.01em]">
@@ -49,9 +49,9 @@ export function Testimonials() {
 
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-1 text-amber-400">
+                      <div className="flex items-center gap-1 text-orange-400">
                         {[...Array(t.rating)].map((_, k) => (
-                          <Star key={k} className="w-4 h-4 fill-amber-400 stroke-amber-400" />
+                          <Star key={k} className="w-4 h-4 fill-orange-400 stroke-orange-400" />
                         ))}
                       </div>
                       <Quote className="w-6 h-6 text-slate-300" />
@@ -64,9 +64,9 @@ export function Testimonials() {
 
                   <div className="pt-4 border-t border-slate-200/80 flex items-center gap-3.5">
                     <img
-                      src={t.avatar}
+                      src={t.avatar || undefined}
                       alt={t.name}
-                      className="w-11 h-11 rounded-full object-cover border-2 border-amber-400 shrink-0"
+                      className="w-11 h-11 rounded-full object-cover border-2 border-orange-400 shrink-0"
                     />
                     <div className="overflow-hidden">
                       <h4 className="text-sm font-semibold text-[#111111] truncate">{t.name}</h4>

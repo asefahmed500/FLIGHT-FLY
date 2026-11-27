@@ -63,7 +63,7 @@ export function NotificationBell() {
         <div className="relative">
           <Bell className="size-4" />
           {unreadCount > 0 && (
-            <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D97706] px-1 text-[9px] font-bold text-white">
+            <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F97316] px-1 text-[9px] font-semibold text-white">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
@@ -81,7 +81,7 @@ export function NotificationBell() {
                 markAll()
               }}
               disabled={marking}
-              className="flex items-center gap-1 text-[11px] font-medium text-[#4F46E5] hover:underline disabled:opacity-50"
+              className="flex items-center gap-1 text-[11px] font-medium text-[#EA580C] hover:underline disabled:opacity-50"
             >
               <CheckCheck className="size-3" /> Mark all read
             </button>
@@ -103,7 +103,7 @@ export function NotificationBell() {
                   e.stopPropagation()
                   refresh()
                 }}
-                className="text-[11px] font-medium text-[#4F46E5] hover:underline"
+                className="text-[11px] font-medium text-[#EA580C] hover:underline"
               >
                 Try again
               </button>
@@ -118,7 +118,7 @@ export function NotificationBell() {
                 key={n.id}
                 className={cn(
                   "border-b border-slate-100 px-3 py-2.5 last:border-0",
-                  !n.read && "bg-blue-50/60"
+                  !n.read && "bg-orange-50/60"
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -135,7 +135,7 @@ export function NotificationBell() {
                         }}
                         disabled={markingId === n.id}
                         aria-label="Mark as read"
-                        className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-[#4F46E5] disabled:opacity-50"
+                        className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-[#EA580C] disabled:opacity-50"
                       >
                         <Check className="size-3" />
                       </button>

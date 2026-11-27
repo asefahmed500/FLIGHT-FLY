@@ -17,7 +17,7 @@ const NAV_GROUPS = [
       { title: "Deals Manager", url: "/admin/deals", icon: Tag },
       { title: "Promo Codes", url: "/admin/promos", icon: TicketPercent },
       { title: "Content CRM", url: "/admin/crm", icon: LayoutGrid },
-      { title: "Security Rules", url: "/admin/security", icon: ShieldCheck },
+      { title: "Security & Access", url: "/admin/security", icon: ShieldCheck },
     ],
   },
 ]
@@ -35,7 +35,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (loading || !user || !isAdmin) {
     return (
       <div className="flex min-h-svh items-center justify-center bg-[#FAFAFA]">
-        <Spinner className="size-8 text-[#4F46E5]" />
+        <Spinner className="size-8 text-[#EA580C]" />
       </div>
     )
   }

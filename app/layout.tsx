@@ -1,15 +1,32 @@
-import { Inter } from "next/font/google"
+import { Geist, Geist_Mono, Instrument_Serif, Inter } from "next/font/google"
 
 import "./globals.css"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { AuthProvider } from "@/lib/auth-context"
-import { Chatbot } from "@/components/chatbot"
 import { BookingProvider } from "@/components/booking-provider"
+import { Chatbot } from "@/components/chatbot"
 import { cn } from "@/lib/utils"
 
 const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-inter",
+})
+
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist",
+})
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+})
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument",
 })
 
 export const metadata = {
@@ -26,14 +43,21 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased scroll-smooth", inter.variable, "font-sans")}
+      className={cn(
+        "antialiased scroll-smooth",
+        inter.variable,
+        geist.variable,
+        geistMono.variable,
+        instrumentSerif.variable,
+        "font-sans"
+      )}
     >
-      <body className="min-h-screen bg-[#FAFAFA] text-[#111111] selection:bg-[#4F46E5] selection:text-white">
+      <body className="min-h-screen bg-transparent text-[#3B2317] selection:bg-[#F97316] selection:text-white">
         <AuthProvider>
           <TooltipProvider>
             {children}
-            <Chatbot />
             <BookingProvider />
+            <Chatbot />
           </TooltipProvider>
         </AuthProvider>
       </body>

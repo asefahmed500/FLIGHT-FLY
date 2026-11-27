@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation"
 import { Search, Clock, X } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useDeals } from "@/lib/firestore-data"
 import { ListingCard, type ListingCardData } from "@/components/listing/listing-card"
@@ -36,9 +36,20 @@ function DealListingInner({ category, eyebrow, title, description, icon: Icon, a
   const searchParams = useSearchParams()
   const [query, setQuery] = useState(initialQuery ?? "")
   const [sort, setSort] = useState("popular")
-  const [searchMeta, setSearchMeta] = useState<{ from?: string; to?: string; q?: string; checkin?: string; checkout?: string } | null>(null)
+  const [searchMeta, setSearchMeta] = useState<{
+    from?: string
+    to?: string
+    q?: string
+    checkin?: string
+    checkout?: string
+    date?: string
+    ret?: string
+    guests?: string
+    cls?: string
+    trip?: string
+  } | null>(null)
 
-  // Consume hero-search params (q/from/to/checkin/checkout) once on mount.
+  // Consume hero-search params (q/from/to/checkin/checkout/date/ret/guests/class/trip) once on mount.
   // A `q` param wins; flights searches carry no `q`, so their destination
   // (`to`) drives the filter instead — the route's city tokens match deal
   // titles/subtitles ("New York → Dubai" style).
@@ -49,9 +60,14 @@ function DealListingInner({ category, eyebrow, title, description, icon: Icon, a
       const to = searchParams.get("to") ?? undefined
       const checkin = searchParams.get("checkin") ?? undefined
       const checkout = searchParams.get("checkout") ?? undefined
+      const date = searchParams.get("date") ?? undefined
+      const ret = searchParams.get("ret") ?? undefined
+      const guests = searchParams.get("guests") ?? undefined
+      const cls = searchParams.get("class") ?? undefined
+      const trip = searchParams.get("trip") ?? undefined
       const effective = q || to || ""
       if (effective) setQuery(effective)
-      if (from || to || q || checkin) setSearchMeta({ from, to, q: q || undefined, checkin, checkout })
+      if (from || to || q || checkin || date || guests) setSearchMeta({ from, to, q: q || undefined, checkin, checkout, date, ret, guests, cls, trip })
     }, 0)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -108,20 +124,18 @@ function DealListingInner({ category, eyebrow, title, description, icon: Icon, a
     return data
   }, [deals, category, query, sort, searchMeta])
 
-  const accentIcon = accent === "amber" ? "bg-[#D97706]/10" : "bg-[#4F46E5]/10"
-
   return (
     <div className="flex flex-col gap-10">
       {/* Page hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#111111] px-6 py-16 text-white sm:px-12 sm:py-20">
-        <div className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px]" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#FFE7D0] via-[#FFF6EC] to-[#FFD9B5] px-6 py-14 text-[#3B2317] sm:px-12 sm:py-16">
+        <div className="absolute inset-0 opacity-[0.12] [background-image:radial-gradient(#EA580C_1px,transparent_1px)] [background-size:22px_22px]" />
         <div className="relative mx-auto flex max-w-3xl flex-col items-center text-center">
-          <div className={`mb-5 flex h-14 w-14 items-center justify-center rounded-xl ${accentIcon}`}>
+          <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-[#EA580C]">
             <Icon className="h-7 w-7 text-white" />
           </div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-amber-400">{eyebrow}</p>
-          <h1 className="text-3xl font-semibold tracking-[-0.01em] sm:text-5xl">{title}</h1>
-          <p className="mt-4 max-w-2xl text-sm font-normal leading-relaxed text-slate-300">{description}</p>
+          <p className="mb-2 text-xs uppercase tracking-widest text-[#EA580C]">{eyebrow}</p>
+          <h1 className="text-3xl tracking-[-0.02em] sm:text-5xl">{title}</h1>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#6B4A35]">{description}</p>
         </div>
       </section>
 
@@ -131,7 +145,11 @@ function DealListingInner({ category, eyebrow, title, description, icon: Icon, a
           <span className="text-xs font-medium text-slate-500">Searched:</span>
           <Badge variant="secondary" className="gap-1.5 text-xs">
             {[searchMeta.from, searchMeta.to || searchMeta.q].filter(Boolean).join(" → ") || searchMeta.q}
-            {searchMeta.checkin ? ` · ${searchMeta.checkin}` : ""}
+            {searchMeta.checkin ? ` · ${searchMeta.checkin} → ${searchMeta.checkout || "…"}` : ""}
+            {searchMeta.date ? ` · ${searchMeta.date}${searchMeta.ret ? ` → ${searchMeta.ret}` : ""}` : ""}
+            {searchMeta.trip === "round" && !searchMeta.ret ? " · Round trip" : ""}
+            {searchMeta.guests ? ` · ${/\d+/.test(searchMeta.guests) ? searchMeta.guests.match(/\d+/)?.[0] : ""} traveler(s)` : ""}
+            {searchMeta.cls && searchMeta.cls.includes(",") ? ` · ${searchMeta.cls.split(",").pop()!.trim()}` : ""}
             <button
               aria-label="Clear search context"
               onClick={() => {
@@ -162,13 +180,24 @@ function DealListingInner({ category, eyebrow, title, description, icon: Icon, a
         </div>
         <Select value={sort} onValueChange={(v) => v && setSort(v)}>
           <SelectTrigger className="h-11 w-44 text-sm">
-            <SelectValue />
+            <SelectValue>
+              {(value: string) =>
+                ({
+                  popular: "Most Popular",
+                  rating: "Highest Rated",
+                  priceLow: "Price: Low to High",
+                  priceHigh: "Price: High to Low",
+                })[value] ?? "Most Popular"
+              }
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="popular">Most Popular</SelectItem>
-            <SelectItem value="rating">Highest Rated</SelectItem>
-            <SelectItem value="priceLow">Price: Low to High</SelectItem>
-            <SelectItem value="priceHigh">Price: High to Low</SelectItem>
+            <SelectGroup>
+              <SelectItem value="popular" label="Most Popular">Most Popular</SelectItem>
+              <SelectItem value="rating" label="Highest Rated">Highest Rated</SelectItem>
+              <SelectItem value="priceLow" label="Price: Low to High">Price: Low to High</SelectItem>
+              <SelectItem value="priceHigh" label="Price: High to Low">Price: High to Low</SelectItem>
+            </SelectGroup>
           </SelectContent>
         </Select>
       </div>

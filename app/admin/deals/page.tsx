@@ -10,6 +10,17 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Plus, Trash2, Tag, Pencil, X } from "lucide-react"
 import type { Deal, DealCategory } from "@/lib/types"
 
@@ -54,6 +65,7 @@ export default function AdminDealsPage() {
   const startEdit = (deal: Deal) => {
     setEditingId(deal.id)
     setError("")
+    setSubmitting(false)
     setForm(toForm(deal))
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
@@ -99,7 +111,7 @@ export default function AdminDealsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div>
         <h1 className="text-2xl font-semibold tracking-[-0.01em]">Deals Manager</h1>
         <p className="text-sm text-muted-foreground">Promotional deals are publicly readable and admin-writable.</p>
@@ -110,11 +122,11 @@ export default function AdminDealsPage() {
           <CardTitle className="flex items-center gap-2">
             {editingId ? (
               <>
-                <Pencil className="size-4 text-amber-500" /> Edit Deal
+                <Pencil className="size-4 text-orange-500" /> Edit Deal
               </>
             ) : (
               <>
-                <Plus className="size-4 text-[#4F46E5]" /> Create New Deal
+                <Plus className="size-4 text-[#EA580C]" /> Create New Deal
               </>
             )}
           </CardTitle>
@@ -201,7 +213,7 @@ export default function AdminDealsPage() {
               <Skeleton className="h-12 w-full" />
             </div>
           ) : (
-            <Table>
+            <div className="overflow-x-auto">\n            <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Deal</TableHead>
@@ -217,7 +229,7 @@ export default function AdminDealsPage() {
                   <TableRow key={deal.id}>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <Tag className="size-4 shrink-0 text-amber-500" />
+                        <Tag className="size-4 shrink-0 text-orange-500" />
                         <div className="min-w-0">
                           <p className="truncate font-medium">{deal.title}</p>
                           <p className="truncate text-xs text-muted-foreground">{deal.badge}</p>
@@ -242,22 +254,44 @@ export default function AdminDealsPage() {
                         >
                           <Pencil />
                         </Button>
-                        <Button
-                          size="icon-sm"
-                          variant="ghost"
-                          aria-label={`Delete ${deal.title}`}
-                          onClick={async () => {
-                            if (!window.confirm(`Delete "${deal.title}"?`)) return
-                            try {
-                              await deleteDeal(deal.id)
-                            } catch (err) {
-                              setError(err instanceof Error ? err.message : "Failed to delete deal.")
+                        <AlertDialog>
+                          <AlertDialogTrigger
+                            render={
+                              <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                aria-label={`Delete ${deal.title}`}
+                                className="text-muted-foreground hover:text-destructive"
+                              />
                             }
-                          }}
-                          className="text-muted-foreground hover:text-destructive"
-                        >
-                          <Trash2 />
-                        </Button>
+                          >
+                            <Trash2 />
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Delete deal &ldquo;{deal.title}&rdquo;?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                The deal disappears from the live landing page immediately. Bookings that already referenced it are unaffected.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Keep it</AlertDialogCancel>
+                              <AlertDialogAction
+                                className="bg-rose-600 text-white hover:bg-rose-700"
+                                onClick={async (e) => {
+                                  e.preventDefault()
+                                  try {
+                                    await deleteDeal(deal.id)
+                                  } catch (err) {
+                                    setError(err instanceof Error ? err.message : "Failed to delete deal.")
+                                  }
+                                }}
+                              >
+                                Delete permanently
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -270,7 +304,7 @@ export default function AdminDealsPage() {
                   </TableRow>
                 )}
               </TableBody>
-            </Table>
+            </Table>\n            </div>
           )}
         </CardContent>
       </Card>

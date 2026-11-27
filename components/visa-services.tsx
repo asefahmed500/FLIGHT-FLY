@@ -24,7 +24,7 @@ export function VisaServices({ onBookItem }: VisaServicesProps) {
     <section id="visa-services" className="bg-[#FAFAFA] py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal className="mb-12">
-          <div className="mb-2.5 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#D97706]">
+          <div className="mb-2.5 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#F97316]">
             <Sticker className="h-3.5 w-3.5" /> Visa &amp; Entry Services
           </div>
           <h2 className="text-3xl font-semibold tracking-[-0.01em] text-[#111111] sm:text-4xl">
@@ -48,24 +48,24 @@ export function VisaServices({ onBookItem }: VisaServicesProps) {
               <TiltCard className="h-full">
               <Card className="group flex h-full flex-col justify-between overflow-hidden rounded-xl bg-white shadow-sm transition-shadow duration-200 hover:shadow-xl">
                 <div className="relative h-44 overflow-hidden">
-                  <img src={visa.image} alt={visa.title} className="img-zoom h-full w-full object-cover" />
+                  <img src={visa.image || undefined} alt={visa.title} className="img-zoom h-full w-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                   <Badge className="absolute left-4 top-4 bg-[#111111] text-white font-semibold text-xs px-3 py-1 shadow-md">
-                    <Clock className="mr-1 h-3 w-3 text-amber-400" /> {visa.badge}
+                    <Clock className="mr-1 h-3 w-3 text-orange-400" /> {visa.badge}
                   </Badge>
                   {visa.deal && <DealChip className="absolute right-4 top-4" />}
                 </div>
 
 <CardContent className="flex flex-1 flex-col justify-between p-5">
                   <Link href={`/catalog/${visa.id}`}>
-                    <h3 className="text-base font-semibold leading-snug tracking-[-0.01em] text-[#111111] transition-colors group-hover:text-[#4F46E5] line-clamp-1">
+                    <h3 className="text-base font-semibold leading-snug tracking-[-0.01em] text-[#111111] transition-colors group-hover:text-[#EA580C] line-clamp-1">
                       {visa.title}
                     </h3>
                   </Link>
 
                   <div className="pt-3 mt-3 border-t border-slate-100">
                     <div className="mb-3">
-                      <span className="text-lg font-semibold text-[#4F46E5]">
+                      <span className="text-lg font-semibold text-[#EA580C]">
                         {visa.price} <span className="text-xs font-normal text-slate-400">/ applicant</span>
                         {visa.originalPrice && (
                           <span className="ml-1.5 text-xs font-medium text-slate-400 line-through">{visa.originalPrice}</span>

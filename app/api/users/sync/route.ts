@@ -1,9 +1,19 @@
 import { NextResponse } from "next/server"
 import { verifyIdToken, syncUser } from "@/lib/server-auth"
+import { rateLimit, clientKeyFromReq } from "@/lib/rate-limit"
 
 export const runtime = "nodejs"
 
 export async function POST(req: Request) {
+  // Each call costs a Google verification round-trip — cap calls per client IP.
+  const rl = rateLimit(`sync:${clientKeyFromReq(req)}`, 120, 10 * 60 * 1000)
+  if (!rl.ok) {
+    return NextResponse.json(
+      { error: `Too many sync attempts. Try again in ${rl.retryAfterSec}s.` },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+    )
+  }
+
   let body: { idToken?: string }
   try {
     body = await req.json()

@@ -85,20 +85,20 @@ export function Navbar() {
   return (
     <div className="sticky top-0 z-50">
       {/* Top banner strip (sticky, full width) */}
-      <div className="bg-[#111111] text-slate-300 text-xs py-2 border-b border-slate-800">
+      <div className="bg-[#FFF1E4] text-[#6B4A35] text-xs py-2 border-b border-[#EA580C]/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
           <div className="flex items-center gap-6">
-            <span className="flex items-center gap-1.5 text-amber-400 font-medium">
+            <span className="flex items-center gap-1.5 text-[#EA580C] font-medium">
               <ShieldCheck className="w-3.5 h-3.5" /> Official IATA & ATOL Accredited Agency
             </span>
-            <span className="hidden md:inline-flex items-center gap-1 text-slate-400 font-normal">
-              <PhoneCall className="w-3 h-3 text-slate-400" /> 24/7 Corporate Concierge: <strong className="text-slate-200 ml-1 font-semibold">+1 (800) 555-FLYFLY</strong>
+            <span className="hidden md:inline-flex items-center gap-1 text-[#8A6A55] font-normal">
+              <PhoneCall className="w-3 h-3 text-[#8A6A55]" /> 24/7 Corporate Concierge: <strong className="text-[#3B2317] ml-1 font-semibold">+1 (800) 555-FLYFLY</strong>
             </span>
           </div>
 
-          <div className="flex items-center gap-4 text-slate-300">
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-slate-400 font-normal">
-              <ShieldCheck className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" /> Secure &amp; IATA Accredited Booking
+          <div className="flex items-center gap-4 text-[#6B4A35]">
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-[#8A6A55] font-normal">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" /> Secure &amp; IATA Accredited Booking
             </span>
           </div>
         </div>
@@ -106,19 +106,19 @@ export function Navbar() {
 
       {/* Floating rounded pill navbar, detached below the banner */}
       <div className="mx-auto max-w-6xl px-3 pt-3 pb-1 sm:px-6">
-        <header className="rounded-lg border border-slate-200/80 bg-white/90 shadow-lg shadow-slate-900/5 backdrop-blur-xl">
+        <header className="border-b border-[#EA580C]/15 bg-white/70 backdrop-blur-md">
           <div className="flex h-16 items-center justify-between gap-3 px-3 sm:h-[4.25rem] sm:px-5">
             {/* Logo */}
             <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#111111] text-amber-400 shadow-md transition-colors group-hover:bg-[#4F46E5]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EA580C] text-white transition-colors group-hover:bg-[#C2410C]">
                 <FlightFlyMark className="h-5 w-5 transition-transform group-hover:scale-110" />
               </div>
               <div className="hidden sm:flex sm:flex-col">
-                <span className="flex items-center gap-1 text-lg font-semibold leading-tight tracking-tight text-[#111111]">
-                  FLIGHT<span className="text-[#4F46E5]">FLY</span>
-                  <span className="h-2 w-2 rounded-full bg-[#D97706]"></span>
+                <span className="flex items-center gap-1 text-lg font-semibold leading-tight tracking-tight text-[#3B2317]">
+                  FLIGHT<span className="text-[#EA580C]">FLY</span>
+                  <span className="h-2 w-2 rounded-full bg-[#F97316]"></span>
                 </span>
-                <span className="text-[9px] font-semibold uppercase tracking-widest text-slate-400">Corporate Luxury Travel</span>
+                <span className="text-[9px] font-semibold uppercase tracking-widest text-[#8A6A55]">Corporate Luxury Travel</span>
               </div>
             </Link>
 
@@ -131,11 +131,11 @@ export function Navbar() {
                     <DropdownMenuTrigger>
                       <span
                         className={`u-draw flex items-center gap-1 px-2.5 py-2 text-[12.5px] font-medium transition-colors lg:text-sm ${
-                          isActive ? "text-[#4F46E5]" : "text-[#111111] hover:text-[#4F46E5]"
+                          isActive ? "text-[#EA580C]" : "text-[#3B2317] hover:text-[#EA580C]"
                         }`}
                       >
                         {link.label}
-                        <ChevronDown className="h-3 w-3 text-slate-400" />
+                        <ChevronDown className="h-3 w-3 text-[#8A6A55]" />
                       </span>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="center" className="min-w-64 p-1.5">
@@ -148,17 +148,17 @@ export function Navbar() {
                           <DropdownMenuItem
                             key={child.href}
                             render={<Link href={child.href} />}
-                            className={`cursor-pointer rounded-md px-2 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#4F46E5] ${
-                              isLinkActive(pathname, child.href) ? "text-[#4F46E5]" : ""
+                            className={`cursor-pointer rounded-md px-2 py-2 text-slate-700 hover:bg-slate-50 hover:text-[#EA580C] ${
+                              isLinkActive(pathname, child.href) ? "text-[#EA580C]" : ""
                             }`}
                           >
                             <div className="flex flex-col">
                               <span className="flex items-center gap-1.5 text-[13px] font-medium">
                                 {child.label}
-                                <ChevronRight className="h-3 w-3 text-slate-300" />
+                                <ChevronRight className="h-3 w-3 text-[#6B4A35]" />
                               </span>
                               {child.desc && (
-                                <span className="text-[11px] font-normal text-slate-400">{child.desc}</span>
+                                <span className="text-[11px] font-normal text-[#8A6A55]">{child.desc}</span>
                               )}
                             </div>
                           </DropdownMenuItem>
@@ -177,18 +177,19 @@ export function Navbar() {
             <div className="hidden shrink-0 items-center gap-2 md:flex">
               {user ? (
                 <div className="flex items-center gap-2">
-                  <Button render={<Link href={dashboardHref} />} className="flex h-10 items-center gap-2 rounded-xl bg-[#4F46E5] px-3 text-xs font-semibold text-white shadow-md transition-all hover:bg-[#111111] sm:px-4 sm:text-sm">
-                    <LayoutDashboard className="h-4 w-4 text-amber-300" />
+                  <Button render={<Link href={dashboardHref} />} className="flex h-10 items-center gap-2 rounded-xl bg-[#EA580C] px-3 text-xs font-semibold text-white shadow-md transition-all hover:bg-[#C2410C] sm:px-4 sm:text-sm">
+                    <LayoutDashboard className="h-4 w-4 text-orange-300" />
                     <span className="hidden sm:inline">{role === "admin" ? "Admin Dashboard" : "User Dashboard"}</span>
                   </Button>
-                  <Button variant="ghost" onClick={logout} aria-label="Log out" className="h-10 px-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50">
-                    <LogOut className="h-4 w-4" />
+                  <Button variant="ghost" onClick={logout} className="h-10 gap-1.5 px-3 text-sm text-[#6B4A35] hover:bg-[#FFF1E4] hover:text-[#EA580C]">
+                    <LogOut className="size-4" data-icon="inline-start" />
+                    Sign out
                   </Button>
                 </div>
               ) : (
                 <Button
-                  render={<Link href="/login?tab=login" />}
-                  className="flex h-10 items-center gap-2 rounded-xl border-2 border-amber-300 bg-[#D97706] px-4 text-sm font-bold text-white shadow-md shadow-amber-600/20 transition-all hover:bg-[#B45309] hover:border-amber-200 active:scale-[0.97]"
+                  render={<Link href="/login" />}
+                  className="flex h-10 items-center gap-2 rounded-xl border border-[#EA580C]/30 bg-[#EA580C] px-4 text-sm text-white transition-colors hover:bg-[#C2410C]"
                 >
                   <User className="h-4 w-4" /> Login
                 </Button>
@@ -198,30 +199,23 @@ export function Navbar() {
             {/* Mobile Sheet Menu Trigger (below md) */}
             <div className="flex items-center gap-2 md:hidden">
               <Sheet>
-                <SheetTrigger>
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    aria-label="Open navigation menu"
-                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50"
-                  >
-                    <Menu className="h-5 w-5 text-[#111111]" aria-hidden="true" />
-                  </div>
+                <SheetTrigger aria-label="Open navigation menu" className="flex size-10 items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50">
+                  <Menu className="size-5 text-[#3B2317]" aria-hidden="true" />
                 </SheetTrigger>
-                <SheetContent side="right" className="flex flex-col justify-between border-slate-200 bg-white p-6">
+                <SheetContent side="right" className="flex max-h-svh flex-col justify-between overflow-y-auto border-slate-200 bg-white p-6">
                   <div>
                     <SheetHeader className="mb-6 text-left">
-                      <SheetTitle className="flex items-center gap-2 text-xl font-semibold text-[#111111]">
-                        <Plane className="h-5 w-5 text-[#4F46E5]" /> FLIGHTFLY
+                      <SheetTitle className="flex items-center gap-2 text-xl font-semibold text-[#3B2317]">
+                        <Plane className="h-5 w-5 text-[#EA580C]" /> FLIGHTFLY
                       </SheetTitle>
                     </SheetHeader>
 
                     <GlobalSearch className="mb-4" />
 
-                    <nav className="flex flex-col gap-1 text-base font-medium text-[#111111]">
+                    <nav className="flex flex-col gap-1 text-base font-medium text-[#3B2317]">
                       {NAV_LINKS.map((link) => (
                         <div key={link.label} className="border-b border-slate-100 py-2">
-                          <p className="flex items-center gap-1.5 px-1 py-1 text-xs font-bold uppercase tracking-widest text-slate-400">
+                          <p className="flex items-center gap-1.5 px-1 py-1 text-xs font-semibold uppercase tracking-widest text-[#8A6A55]">
                             {link.label}
                           </p>
                           <div className="mt-1 flex flex-col">
@@ -229,12 +223,12 @@ export function Navbar() {
                               <Link
                                 key={child.href}
                                 href={child.href}
-                                className={`flex items-center justify-between px-1 py-2 pl-3 transition-colors hover:text-[#4F46E5] ${
-                                  isLinkActive(pathname, child.href) ? "text-[#4F46E5]" : "text-[#111111]"
+                                className={`flex items-center justify-between px-1 py-2 pl-3 transition-colors hover:text-[#EA580C] ${
+                                  isLinkActive(pathname, child.href) ? "text-[#EA580C]" : "text-[#3B2317]"
                                 }`}
                               >
                                 <span className="text-sm">{child.label}</span>
-                                <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
+                                <ChevronRight className="h-3.5 w-3.5 text-[#6B4A35]" />
                               </Link>
                             ))}
                           </div>
@@ -246,8 +240,8 @@ export function Navbar() {
                   <div className="space-y-3 border-t border-slate-200 pt-6">
                     {user ? (
                       <>
-                        <Button render={<Link href={dashboardHref} />} className="h-11 w-full bg-[#4F46E5] font-medium text-white">
-                          <Sparkles className="mr-2 h-4 w-4 text-amber-300" /> Open Dashboard ({role})
+                        <Button render={<Link href={dashboardHref} />} className="h-11 w-full bg-[#EA580C] font-medium text-white">
+                          <Sparkles className="mr-2 h-4 w-4 text-orange-300" /> Open Dashboard ({role})
                         </Button>
                         <Button
                           variant="outline"
@@ -258,7 +252,7 @@ export function Navbar() {
                         </Button>
                       </>
                     ) : (
-                      <Button render={<Link href="/login?tab=login" />} variant="outline" className="h-11 w-full border-slate-300 font-medium">
+                      <Button render={<Link href="/login" />} variant="outline" className="h-11 w-full border-slate-300 font-medium">
                         <User className="mr-2 h-4 w-4" /> Login to Account
                       </Button>
                     )}

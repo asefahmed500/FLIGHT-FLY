@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useEffect } from "react"
 import type { LucideIcon } from "lucide-react"
 import { Home, LogOut } from "lucide-react"
 import {
@@ -18,6 +19,7 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -39,14 +41,41 @@ interface DashboardShellProps {
   children: React.ReactNode
 }
 
+/** Closes the mobile offcanvas sidebar whenever the route changes. */
+function SidebarAutoClose() {
+  const pathname = usePathname()
+  const { setOpenMobile } = useSidebar()
+
+  useEffect(() => {
+    const t = setTimeout(() => setOpenMobile(false), 0)
+    return () => clearTimeout(t)
+  }, [pathname, setOpenMobile])
+
+  return null
+}
+
 export function DashboardShell({ portalLabel, navGroups, children }: DashboardShellProps) {
   const { user, profile, role, logout } = useAuth()
   const pathname = usePathname()
 
-  const isActive = (url: string) => pathname === url || pathname.startsWith(`${url}/`)
+  // Flatten all nav URLs once — active state must match exactly ONE item:
+  // the deepest (longest) matching nav entry, so a parent like /admin never
+  // stays highlighted while a child like /admin/bookings is open.
+  const navUrls = navGroups.flatMap((group) => group.items.map((item) => item.url))
+  const isActive = (url: string) => {
+    const matches = pathname === url || pathname.startsWith(`${url}/`)
+    if (!matches) return false
+    return !navUrls.some(
+      (other) =>
+        other !== url &&
+        other.length > url.length &&
+        (pathname === other || pathname.startsWith(`${other}/`))
+    )
+  }
 
   return (
     <SidebarProvider defaultOpen>
+      <SidebarAutoClose />
       <Sidebar collapsible="offcanvas">
         <SidebarHeader>
           <SidebarMenu>
@@ -103,7 +132,7 @@ export function DashboardShell({ portalLabel, navGroups, children }: DashboardSh
               <p className="truncate text-xs font-medium">{profile?.displayName || "VIP Traveler"}</p>
               <p className="truncate text-[10px] text-muted-foreground">{user?.email}</p>
             </div>
-            <Badge variant="secondary" className={cn("text-[10px] uppercase", role === "admin" && "bg-amber-500 text-slate-950")}>
+            <Badge variant="secondary" className={cn("text-[10px] uppercase", role === "admin" && "bg-orange-500 text-slate-950")}>
               {role}
             </Badge>
           </div>
@@ -133,7 +162,9 @@ export function DashboardShell({ portalLabel, navGroups, children }: DashboardSh
             </Button>
           </div>
         </header>
-        <main className="flex flex-1 flex-col gap-4 p-4 md:p-6 lg:p-8">{children}</main>
+        <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:px-10">
+          {children}
+        </div>
       </SidebarInset>
     </SidebarProvider>
   )

@@ -45,10 +45,12 @@ After changing `prisma/schema.prisma`: `pnpm prisma migrate dev --name <slug>` t
 ```bash
 node scripts/seed-catalog.mjs   # 28 catalog docs → Firestore (idempotent)
 node scripts/seed-deals.mjs     # 14 deals → Firestore (idempotent)
+node scripts/seed-demo-bookings.mjs  # 6 demo bookings + notifications for both demo accounts (idempotent)
 ```
 
 - Admin: `admin@flightfly.com` / `Admin@12345` — Customer: `asef@gmail.com` / `asef123456`
 - Both scripts authenticate via Firebase REST as the admin account.
+- Auth pages are split: `/login`, `/register`, `/forgot-password` (shared shell in `components/auth/`). The login page has a demo-accounts dropdown (`lib/demo-accounts.ts`) that pre-fills the two accounts above — old `/login?tab=…` links redirect to the split pages.
 
 ## Env files (never commit)
 

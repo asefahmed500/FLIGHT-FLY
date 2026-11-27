@@ -1,6 +1,7 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { Suspense, useMemo, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
 import { useUsers } from "@/lib/app-data"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -14,13 +15,28 @@ import { DataErrorBanner } from "@/components/data-error-banner"
 import type { UserRole } from "@/lib/auth-context"
 import { cn } from "@/lib/utils"
 
-export default function AdminUsersPage() {
+const ROLE_OPTIONS = ["all", "admin", "customer"] as const
+type RoleFilter = (typeof ROLE_OPTIONS)[number]
+
+function UsersInner() {
   const { user, updateUserRole } = useAuth()
+  const router = useRouter()
+  const searchParams = useSearchParams()
   const { users, loading, error: loadError, refresh } = useUsers(user)
-  const [roleFilter, setRoleFilter] = useState<"all" | UserRole>("all")
   const [query, setQuery] = useState("")
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState("")
+
+  // Role filter lives in the URL (?role=admin) so refresh and direct links
+  // restore the same view.
+  const roleParam = searchParams.get("role")
+  const roleFilter: RoleFilter = (ROLE_OPTIONS as readonly string[]).includes(roleParam ?? "")
+    ? (roleParam as RoleFilter)
+    : "all"
+
+  const setRoleFilter = (role: RoleFilter) => {
+    router.replace(role === "all" ? "/admin/users" : `/admin/users?role=${role}`, { scroll: false })
+  }
 
   const adminCount = useMemo(() => users.filter((u) => u.role === "admin").length, [users])
 
@@ -62,9 +78,8 @@ export default function AdminUsersPage() {
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div>
-        <Badge className="mb-2 bg-amber-500 font-semibold text-slate-950">PRISMA · POSTGRESQL</Badge>
         <h1 className="text-2xl font-semibold tracking-[-0.01em]">User &amp; Privilege Manager</h1>
         <p className="text-sm text-muted-foreground">
           Grant or revoke admin access in the PostgreSQL database via Prisma (keyed by Firebase UID).
@@ -81,9 +96,9 @@ export default function AdminUsersPage() {
             key={chip.key}
             onClick={() => setRoleFilter(chip.key)}
             className={cn(
-              "flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition-all",
+              "flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors",
               roleFilter === chip.key
-                ? "border-amber-500 bg-amber-500 text-white shadow-md"
+                ? "border-[#EA580C] bg-[#EA580C] text-white"
                 : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
             )}
           >
@@ -91,7 +106,7 @@ export default function AdminUsersPage() {
             <span className="capitalize">{chip.label}</span>
             <span
               className={cn(
-                "rounded-full px-1.5 py-0.5 text-[10px] font-bold",
+                "rounded-sm px-1.5 py-0.5 text-[10px] font-semibold",
                 roleFilter === chip.key ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"
               )}
             >
@@ -105,7 +120,7 @@ export default function AdminUsersPage() {
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <UsersIcon className="size-4 text-amber-500" /> Accounts
+              <UsersIcon className="size-4 text-orange-500" /> Accounts
             </CardTitle>
             <CardDescription>{loading ? "Syncing…" : `${visible.length} account(s)`}</CardDescription>
           </div>
@@ -121,7 +136,7 @@ export default function AdminUsersPage() {
               <Skeleton className="h-12 w-full" />
             </div>
           ) : (
-            <Table>
+            <div className="overflow-x-auto">\n            <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>User</TableHead>
@@ -139,7 +154,7 @@ export default function AdminUsersPage() {
                     </TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">{u.email}</TableCell>
                     <TableCell>
-                      <Badge className={cn("capitalize", u.role === "admin" ? "bg-amber-500 text-slate-950" : "bg-[#4F46E5] text-white")}>
+                      <Badge className={cn("capitalize", u.role === "admin" ? "bg-orange-500 text-slate-950" : "bg-[#EA580C] text-white")}>
                         {u.role}
                       </Badge>
                     </TableCell>
@@ -150,12 +165,12 @@ export default function AdminUsersPage() {
                           variant="outline"
                           disabled={busy === u.id || u.id === user?.uid}
                           onClick={() => setRole(u.id, "customer")}
-                          className="border-amber-200 text-amber-700 hover:bg-amber-50"
+                          className="border-orange-200 text-orange-700 hover:bg-orange-50"
                         >
                           <ShieldOff className="size-3.5" data-icon="inline-start" /> Demote
                         </Button>
                       ) : (
-                        <Button size="sm" disabled={busy === u.id} onClick={() => setRole(u.id, "admin")} className="bg-[#4F46E5] hover:bg-[#111111]">
+                        <Button size="sm" disabled={busy === u.id} onClick={() => setRole(u.id, "admin")} className="bg-[#EA580C] hover:bg-[#111111]">
                           <ShieldCheck className="size-3.5" data-icon="inline-start" /> Promote
                         </Button>
                       )}
@@ -170,10 +185,18 @@ export default function AdminUsersPage() {
                   </TableRow>
                 )}
               </TableBody>
-            </Table>
+            </Table>\n            </div>
           )}
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+export default function AdminUsersPage() {
+  return (
+    <Suspense>
+      <UsersInner />
+    </Suspense>
   )
 }

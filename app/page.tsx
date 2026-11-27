@@ -2,48 +2,27 @@
 
 import { Navbar } from "@/components/navbar"
 import { HeroSearch } from "@/components/hero-search"
-import { PromoBanner } from "@/components/promo-banner"
-import { InterstitialBanner } from "@/components/interstitial-banner"
-import { CategoryCards } from "@/components/category-cards"
-import { FeaturedDestinations } from "@/components/featured-destinations"
-import { PopularDeals } from "@/components/popular-deals"
-import { WhyChooseUs } from "@/components/why-choose-us"
-import { TrendingTours } from "@/components/trending-tours"
-import { Testimonials } from "@/components/testimonials"
-import { AppNewsletter } from "@/components/app-newsletter"
+import { HomeBanner } from "@/components/home-banner"
+import { HomeNewsletter, HomePromo } from "@/components/home-engagement"
+import { HomeEditorial } from "@/components/home-editorial"
+import { HomeRoute } from "@/components/home-route"
 import { Footer } from "@/components/footer"
-import { VisaServices } from "@/components/visa-services"
-import { TicketsExperiences } from "@/components/tickets-experiences"
-import { ScrollytellingSection } from "@/components/scrollytelling"
-import { TrustedBy } from "@/components/trusted-by"
-import { useBookingStore } from "@/lib/stores/booking-store"
-import type { BookingItemInfo } from "@/lib/stores/booking-store"
 
 export default function Home() {
-  const handleBookItem = (item: BookingItemInfo) => {
-    useBookingStore.getState().openBooking(item)
-  }
-
   return (
-    <main className="min-h-screen bg-[#FAFAFA] flex flex-col font-sans selection:bg-[#4F46E5] selection:text-white">
+    <main className="flex min-h-screen flex-col bg-transparent font-sans">
       <Navbar />
-
       <HeroSearch />
-      <PromoBanner />
-      <CategoryCards />
-      <TrustedBy />
-      <InterstitialBanner variant="app" />
-      <FeaturedDestinations onBookItem={handleBookItem} />
-      <PopularDeals onBookItem={handleBookItem} />
-      <InterstitialBanner variant="flash" />
-      <VisaServices onBookItem={handleBookItem} />
-      <TicketsExperiences onBookItem={handleBookItem} />
-      <InterstitialBanner variant="vip" />
-      <ScrollytellingSection />
-      <WhyChooseUs />
-      <TrendingTours onBookItem={handleBookItem} />
-      <Testimonials />
-      <AppNewsletter />
+      <HomePromo />
+      <HomeBanner
+        label="Member offers"
+        text="Up to 25% off selected business and first-class cabins this month."
+        href="/deals"
+        cta="See current offers"
+      />
+      <HomeEditorial />
+      <HomeNewsletter />
+      <HomeRoute />
       <Footer />
     </main>
   )

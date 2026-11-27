@@ -1,4 +1,4 @@
-﻿"use client"
+"use client"
 
 import { useState } from "react"
 import Link from "next/link"
@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { PageTabs } from "@/components/page-tabs"
 import { Tag, Clock, Heart } from "lucide-react"
 import { useDeals } from "@/lib/firestore-data"
 import { useMyFavorites, toggleFavorite } from "@/lib/app-data"
@@ -34,7 +34,7 @@ export function PopularDeals({ onBookItem }: PopularDealsProps) {
 
   const handleToggleFavorite = async (deal: (typeof deals)[number]) => {
     if (!user) {
-      router.push("/login?tab=login")
+      router.push("/login")
       return
     }
     try {
@@ -58,7 +58,7 @@ export function PopularDeals({ onBookItem }: PopularDealsProps) {
         {/* Section Header */}
         <Reveal className="flex flex-col md:flex-row md:items-end justify-between mb-12">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#D97706] mb-2.5">
+            <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#F97316] mb-2.5">
               <Tag className="w-3.5 h-3.5" /> Exclusive Member Offers
             </div>
             <h2 className="text-3xl sm:text-4xl font-semibold text-[#111111] tracking-[-0.01em]">
@@ -66,18 +66,21 @@ export function PopularDeals({ onBookItem }: PopularDealsProps) {
             </h2>
           </div>
 
-          {/* Filter Tabs */}
+          {/* Category filter tabs */}
           <div className="mt-4 md:mt-0">
-            <Tabs defaultValue="all" value={filter} onValueChange={setFilter} className="w-full sm:w-auto min-w-0 max-w-full">
-              <TabsList className="flex-nowrap overflow-x-auto bg-slate-200/70 p-1 rounded-xl whitespace-nowrap no-scrollbar w-full sm:w-auto max-w-full">
-                <TabsTrigger value="all" className="rounded-lg text-xs font-medium px-4 py-2 data-[state=active]:bg-white data-[state=active]:text-[#111111] whitespace-nowrap">All Deals</TabsTrigger>
-                <TabsTrigger value="flights" className="rounded-lg text-xs font-medium px-4 py-2 data-[state=active]:bg-white data-[state=active]:text-[#111111] whitespace-nowrap">Flights</TabsTrigger>
-                <TabsTrigger value="hotels" className="rounded-lg text-xs font-medium px-4 py-2 data-[state=active]:bg-white data-[state=active]:text-[#111111] whitespace-nowrap">Hotels</TabsTrigger>
-                <TabsTrigger value="packages" className="rounded-lg text-xs font-medium px-4 py-2 data-[state=active]:bg-white data-[state=active]:text-[#111111] whitespace-nowrap">Packages</TabsTrigger>
-                <TabsTrigger value="visa" className="rounded-lg text-xs font-medium px-4 py-2 data-[state=active]:bg-white data-[state=active]:text-[#111111] whitespace-nowrap">Visa</TabsTrigger>
-                <TabsTrigger value="tickets" className="rounded-lg text-xs font-medium px-4 py-2 data-[state=active]:bg-white data-[state=active]:text-[#111111] whitespace-nowrap">Tickets</TabsTrigger>
-              </TabsList>
-            </Tabs>
+            <PageTabs
+              value={filter}
+              onValueChange={setFilter}
+              className="w-full sm:w-auto"
+              items={[
+                { value: "all", label: "All Deals" },
+                { value: "flights", label: "Flights" },
+                { value: "hotels", label: "Hotels" },
+                { value: "packages", label: "Packages" },
+                { value: "visa", label: "Visa" },
+                { value: "tickets", label: "Tickets" },
+              ]}
+            />
           </div>
         </Reveal>
 
@@ -113,17 +116,17 @@ export function PopularDeals({ onBookItem }: PopularDealsProps) {
               
               <div className="relative h-52 overflow-hidden">
                 <img 
-                  src={deal.image} 
+                  src={deal.image || undefined} 
                   alt={deal.title} 
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                 
-                <Badge className="absolute top-4 left-4 bg-[#D97706] text-white font-semibold text-xs px-3 py-1 shadow-md">
+                <Badge className="absolute top-4 left-4 bg-[#F97316] text-white font-semibold text-xs px-3 py-1 shadow-md">
                   {deal.badge}
                 </Badge>
 
-                <div className="absolute bottom-3.5 left-4 flex items-center gap-1 text-xs text-amber-300 font-medium bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-lg">
+                <div className="absolute bottom-3.5 left-4 flex items-center gap-1 text-xs text-orange-300 font-medium bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-lg">
                   <Clock className="w-3.5 h-3.5" /> {deal.expires}
                 </div>
 
@@ -140,7 +143,7 @@ export function PopularDeals({ onBookItem }: PopularDealsProps) {
 
               <CardContent className="p-5 flex-1 flex flex-col justify-between">
                 <Link href={`/deals/${deal.id}`} className="block">
-                  <h3 className="text-base font-semibold text-[#111111] leading-snug group-hover:text-[#4F46E5] transition-colors tracking-[-0.01em] line-clamp-1">
+                  <h3 className="text-base font-semibold text-[#111111] leading-snug group-hover:text-[#EA580C] transition-colors tracking-[-0.01em] line-clamp-1">
                     {deal.title}
                   </h3>
                 </Link>
@@ -148,7 +151,7 @@ export function PopularDeals({ onBookItem }: PopularDealsProps) {
                 <div className="pt-3 mt-3 border-t border-slate-100">
                   <div className="mb-3 flex items-baseline gap-2">
                     <span className="text-xs text-slate-400 line-through font-normal">{deal.originalPrice}</span>
-                    <span className="text-lg font-semibold text-[#4F46E5]">{deal.discountPrice}</span>
+                    <span className="text-lg font-semibold text-[#EA580C]">{deal.discountPrice}</span>
                   </div>
                   <CardCta
                     detailsHref={`/deals/${deal.id}`}

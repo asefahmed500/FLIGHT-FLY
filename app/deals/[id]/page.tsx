@@ -114,7 +114,7 @@ export default function DealDetailPage() {
           <p className="text-5xl" aria-hidden="true">🔥</p>
           <h1 className="text-2xl font-semibold text-[#111111]">This deal has ended</h1>
           <p className="text-sm text-slate-500">It either expired or sold out. Check out this week&apos;s fresh deals instead.</p>
-          <Button render={<Link href="/deals" />} className="mt-2 bg-amber-500 hover:bg-amber-600">
+          <Button render={<Link href="/deals" />} className="mt-2 bg-orange-500 hover:bg-orange-600">
             View All Deals
           </Button>
         </div>
@@ -160,9 +160,9 @@ export default function DealDetailPage() {
       <div className="flex flex-col gap-10">
         {/* Breadcrumb */}
         <nav className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500">
-          <Link href="/" className="hover:text-[#4F46E5]">Home</Link>
+          <Link href="/" className="hover:text-[#EA580C]">Home</Link>
           <ChevronRight className="h-3 w-3 text-slate-400" />
-          <Link href="/deals" className="hover:text-[#4F46E5]">Deals</Link>
+          <Link href="/deals" className="hover:text-[#EA580C]">Deals</Link>
           <ChevronRight className="h-3 w-3 text-slate-400" />
           <span className="max-w-[40ch] truncate text-slate-900">{deal.title}</span>
         </nav>
@@ -171,11 +171,11 @@ export default function DealDetailPage() {
           {/* Main column */}
           <div className="flex flex-col gap-6 lg:col-span-2">
             <div className="relative overflow-hidden rounded-3xl">
-              <img src={deal.image} alt={deal.title} className="h-[420px] w-full object-cover" />
+              <img src={deal.image || undefined} alt={deal.title} className="h-[420px] w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute left-6 top-6 flex gap-2">
                 <Badge className="bg-white/95 font-semibold text-slate-900">{deal.badge}</Badge>
-                <Badge className="bg-amber-500 font-semibold text-white"><span aria-hidden="true">🔥</span> Hot Deal</Badge>
+                <Badge className="bg-orange-500 font-semibold text-white"><span aria-hidden="true">🔥</span> Hot Deal</Badge>
               </div>
             </div>
 
@@ -185,21 +185,21 @@ export default function DealDetailPage() {
                   <h1 className="text-2xl font-semibold tracking-[-0.01em] text-[#111111] sm:text-3xl">{deal.title}</h1>
                   <p className="mt-1 text-sm font-medium text-slate-500">{deal.subtitle}</p>
                 </div>
-                <div className="flex items-center gap-1 rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-600">
-                  <Star className="h-4 w-4 fill-amber-400 stroke-amber-400" /> {deal.rating}
+                <div className="flex items-center gap-1 rounded-xl bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-600">
+                  <Star className="h-4 w-4 fill-orange-400 stroke-orange-400" /> {deal.rating}
                 </div>
               </div>
 
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="flex items-center gap-2.5 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
-                  <Clock className="h-4 w-4 text-amber-500" />
+                  <Clock className="h-4 w-4 text-orange-500" />
                   <div>
                     <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Offer ends</p>
                     <p className="text-sm font-semibold text-slate-800">{deal.expires}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2.5 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
-                  <CalendarCheck className="h-4 w-4 text-[#4F46E5]" />
+                  <CalendarCheck className="h-4 w-4 text-[#EA580C]" />
                   <div>
                     <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Confirmation</p>
                     <p className="text-sm font-semibold text-slate-800">Instant, usually 2 min</p>
@@ -231,7 +231,7 @@ export default function DealDetailPage() {
                 <ul className="grid gap-2 text-sm text-slate-600 sm:grid-cols-2">
                   {highlights.map((f) => (
                     <li key={f} className="flex items-start gap-2">
-                      <Star className="mt-0.5 h-4 w-4 shrink-0 fill-amber-400 stroke-amber-400" />
+                      <Star className="mt-0.5 h-4 w-4 shrink-0 fill-orange-400 stroke-orange-400" />
                       <span>{f}</span>
                     </li>
                   ))}
@@ -243,7 +243,7 @@ export default function DealDetailPage() {
                 <div className="grid gap-4 sm:grid-cols-3">
                   {STEPS.map((s) => (
                     <div key={s.n} className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-                      <span className="text-xs font-bold tracking-widest text-[#4F46E5]">{s.n}</span>
+                      <span className="text-xs font-semibold tracking-widest text-[#EA580C]">{s.n}</span>
                       <p className="mt-1.5 text-sm font-semibold text-slate-800">{s.t}</p>
                       <p className="mt-1 text-xs leading-relaxed text-slate-500">{s.d}</p>
                     </div>
@@ -255,17 +255,17 @@ export default function DealDetailPage() {
 
           {/* Sticky booking card */}
           <div className="lg:sticky lg:top-32 lg:self-start">
-            <div className="overflow-hidden rounded-3xl border border-amber-200 bg-gradient-to-b from-amber-50 to-white p-6 shadow-lg shadow-amber-900/5">
+            <div className="overflow-hidden rounded-3xl border border-orange-200 bg-gradient-to-b from-orange-50 to-white p-6 shadow-lg shadow-orange-900/5">
               {savings && (
-                <div className="mb-4 flex items-center justify-between rounded-xl bg-amber-500 px-3 py-2 text-white">
+                <div className="mb-4 flex items-center justify-between rounded-xl bg-orange-500 px-3 py-2 text-white">
                   <span className="text-xs font-semibold">Weekly special</span>
-                  <span className="text-sm font-bold">Save {savings}%</span>
+                  <span className="text-sm font-semibold">Save {savings}%</span>
                 </div>
               )}
               <div className="flex items-end justify-between">
                 <div>
                   <p className="text-xs font-medium text-slate-400">Deal price</p>
-                  <p className="text-3xl font-semibold text-[#B45309]">{deal.discountPrice}</p>
+                  <p className="text-3xl font-semibold text-[#C2410C]">{deal.discountPrice}</p>
                   <p className="text-sm font-medium text-slate-400 line-through">{deal.originalPrice}</p>
                 </div>
                 {savedAmount && (
@@ -288,7 +288,7 @@ export default function DealDetailPage() {
                 </div>
                 <div className="mt-2 flex items-center justify-between border-t border-slate-200/80 pt-2.5">
                   <span className="font-semibold text-slate-800">Total due today</span>
-                  <span className="text-lg font-semibold text-[#B45309]">{deal.discountPrice}</span>
+                  <span className="text-lg font-semibold text-[#C2410C]">{deal.discountPrice}</span>
                 </div>
               </div>
 
@@ -305,7 +305,7 @@ export default function DealDetailPage() {
                     type,
                   })
                 }
-                className="mt-5 h-12 w-full bg-[#D97706] text-sm font-semibold hover:bg-[#B45309]"
+                className="mt-5 h-12 w-full bg-[#F97316] text-sm font-semibold hover:bg-[#C2410C]"
               >
                 Grab This Deal
               </Button>
@@ -319,7 +319,7 @@ export default function DealDetailPage() {
                   handleToggleFavorite()
                 }}
                 disabled={saving}
-                className="mt-2 h-11 w-full border-amber-300 bg-white text-sm font-medium text-[#B45309] hover:bg-amber-100"
+                className="mt-2 h-11 w-full border-orange-300 bg-white text-sm font-medium text-[#C2410C] hover:bg-orange-100"
               >
                 <Heart
                   className={`mr-1.5 h-4 w-4 ${savedIds.has(deal.id) ? "fill-rose-500 text-rose-500" : ""}`}
@@ -328,7 +328,7 @@ export default function DealDetailPage() {
                 {saving ? "Updating…" : savedIds.has(deal.id) ? "Saved — remove from wishlist" : "Save this deal"}
               </Button>
 
-              <div className="mt-5 space-y-3 border-t border-amber-100 pt-5">
+              <div className="mt-5 space-y-3 border-t border-orange-100 pt-5">
                 <div className="flex items-center gap-2.5 text-xs font-medium text-slate-600">
                   <ShieldCheck className="h-4 w-4 text-emerald-500" /> Ends {deal.expires} — no extensions
                 </div>
@@ -345,7 +345,7 @@ export default function DealDetailPage() {
           <section className="mt-4">
             <div className="mb-5 flex items-end justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-amber-500">More hot deals</p>
+                <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">More hot deals</p>
                 <h2 className="mt-1 text-xl font-semibold text-[#111111]">You might also love</h2>
               </div>
             </div>

@@ -87,7 +87,7 @@ export function FeaturedDestinations({ onBookItem }: FeaturedDestinationsProps) 
         {/* Section Header */}
         <Reveal className="flex flex-col md:flex-row md:items-end justify-between mb-12">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#4F46E5] mb-2.5">
+            <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#EA580C] mb-2.5">
               <Sparkles className="w-3.5 h-3.5" /> Curated Global Escapes
             </div>
             <h2 className="text-3xl sm:text-4xl font-semibold text-[#111111] tracking-[-0.01em]">
@@ -108,7 +108,7 @@ export function FeaturedDestinations({ onBookItem }: FeaturedDestinationsProps) 
                   <div className="relative h-56 shrink-0 overflow-hidden">
                     <ImageSpotlight className="h-full w-full">
                       <img
-                        src={dest.image}
+                        src={dest.image || undefined}
                         alt={dest.name}
                         className="img-zoom h-full w-full object-cover"
                       />
@@ -116,7 +116,7 @@ export function FeaturedDestinations({ onBookItem }: FeaturedDestinationsProps) 
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
                     <div className="absolute top-4 left-4 flex items-center gap-2">
-                      <Badge className="bg-[#111111]/80 backdrop-blur-md text-amber-300 border border-white/20 font-medium text-xs">
+                      <Badge className="bg-[#111111]/80 backdrop-blur-md text-orange-300 border border-white/20 font-medium text-xs">
                         {dest.tag}
                       </Badge>
                     </div>
@@ -136,7 +136,7 @@ export function FeaturedDestinations({ onBookItem }: FeaturedDestinationsProps) 
 
                     <div className="absolute bottom-3.5 left-4 text-white">
                       <div className="flex items-center gap-1 text-xs text-slate-200 font-normal">
-                        <MapPin className="w-3.5 h-3.5 text-amber-400" /> {dest.country}
+                        <MapPin className="w-3.5 h-3.5 text-orange-400" /> {dest.country}
                       </div>
                       <Link href={`/catalog/${dest.id}`}>
                         <h3 className="text-2xl font-semibold tracking-[-0.01em] text-white">{dest.name}</h3>

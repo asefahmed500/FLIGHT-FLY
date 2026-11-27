@@ -95,22 +95,18 @@ function CatalogListingInner({
     return filtered
   }, [catalog, kind, query, onlyDeals, sort])
 
-  const accentIcon = accent === "amber" ? "bg-[#D97706]/10" : "bg-[#4F46E5]/10"
-
   return (
     <div className="flex flex-col gap-10">
       {/* Page hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#111111] px-6 py-16 text-white sm:px-12 sm:py-20">
-        <div className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px]" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#FFE7D0] via-[#FFF6EC] to-[#FFD9B5] px-6 py-14 text-[#3B2317] sm:px-12 sm:py-16">
+        <div className="absolute inset-0 opacity-[0.12] [background-image:radial-gradient(#EA580C_1px,transparent_1px)] [background-size:22px_22px]" />
         <div className="relative mx-auto flex max-w-3xl flex-col items-center text-center">
-          <div className={`mb-5 flex h-14 w-14 items-center justify-center rounded-xl ${accentIcon}`}>
+          <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-[#EA580C]">
             <Icon className="h-7 w-7 text-white" />
           </div>
-          <p className={`mb-2 text-xs font-semibold uppercase tracking-widest ${accent === "amber" ? "text-amber-400" : "text-sky-300"}`}>
-            {eyebrow}
-          </p>
-          <h1 className="text-3xl font-semibold tracking-[-0.01em] sm:text-5xl">{title}</h1>
-          <p className="mt-4 max-w-2xl text-sm font-normal leading-relaxed text-slate-300">{description}</p>
+          <p className="mb-2 text-xs uppercase tracking-widest text-[#EA580C]">{eyebrow}</p>
+          <h1 className="text-3xl tracking-[-0.02em] sm:text-5xl">{title}</h1>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#6B4A35]">{description}</p>
         </div>
       </section>
 
@@ -130,7 +126,7 @@ function CatalogListingInner({
             variant="outline"
             onClick={() => setOnlyDeals((v) => !v)}
             className={`h-11 border-slate-200 text-sm font-medium transition-colors ${
-              onlyDeals ? "border-amber-400 bg-amber-50 text-amber-700" : "text-slate-600"
+              onlyDeals ? "border-orange-400 bg-orange-50 text-orange-700" : "text-slate-600"
             }`}
           >
             <span aria-hidden="true">🔥</span> Deals only

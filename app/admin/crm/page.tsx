@@ -1,26 +1,38 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { Suspense, useEffect, useMemo, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useCatalog, createCatalogItem, updateCatalogItem, deleteCatalogItem } from "@/lib/firestore-data"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { NativeSelect } from "@/components/ui/native-select"
 import { Switch } from "@/components/ui/switch"
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+import { TabsContent } from "@/components/ui/tabs"
+import { PageTabs } from "@/components/page-tabs"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Plus, Trash2, Pencil, Sticker, Ticket, MapPin, Compass, Quote, Sparkles, Tag, Flame, Star } from "lucide-react"
+import { Plus, Trash2, Pencil, Sticker, Ticket, MapPin, Compass, Quote, Sparkles, Flame, Star } from "lucide-react"
 import { FEATURE_ICON_NAMES } from "@/lib/feature-icons"
 import type { CatalogItem, CatalogKind } from "@/lib/types"
 
 type FieldKey =
   | "title" | "subtitle" | "price" | "badge" | "rating" | "image"
   | "deal" | "originalPrice" | "country" | "reviews" | "location" | "duration" | "groupSize"
-  | "role" | "verified" | "text" | "icon" | "code"
+  | "role" | "verified" | "text" | "icon"
 
 interface KindConfig {
   label: string
@@ -28,25 +40,25 @@ interface KindConfig {
   fields: FieldKey[]
   priceBadge?: boolean
   deal?: boolean
-  single?: boolean
   hint: string
 }
 
-const TABS: Record<CatalogKind, KindConfig> = {
+type EditableKind = Exclude<CatalogKind, "promo">
+
+const TABS: Record<EditableKind, KindConfig> = {
   visa: { label: "Visa Services", icon: Sticker, fields: ["title", "subtitle", "price", "badge", "rating", "image"], priceBadge: true, deal: true, hint: "Visa services shown in the landing Visa section." },
   ticket: { label: "Tickets & Events", icon: Ticket, fields: ["title", "subtitle", "price", "badge", "rating", "image"], priceBadge: true, deal: true, hint: "Event & experience tickets shown in the Tickets section." },
   destination: { label: "Destinations", icon: MapPin, fields: ["title", "country", "subtitle", "price", "badge", "rating", "reviews", "image"], priceBadge: true, deal: true, hint: "Featured destination packages shown in the Destinations carousel." },
   tour: { label: "Tours", icon: Compass, fields: ["title", "subtitle", "location", "duration", "groupSize", "price", "badge", "rating", "reviews", "image"], priceBadge: true, deal: true, hint: "Guided tours shown in the Trending Tours carousel." },
   testimonial: { label: "Testimonials", icon: Quote, fields: ["title", "role", "verified", "text", "rating", "image"], hint: "Client reviews shown in the Trusted section." },
   feature: { label: "Why Choose Us", icon: Sparkles, fields: ["title", "subtitle", "icon"], hint: "Feature cards in the Why World Travelers Trust FlightFly section." },
-  promo: { label: "Promo Banner", icon: Tag, fields: ["title", "subtitle", "text", "code"], single: true, hint: "Single flash-sale banner shown under the hero. One live promo at a time." },
 }
 
 const emptyForm = {
   title: "", subtitle: "", price: "", badge: "", rating: "5.0", image: "",
   deal: false, originalPrice: "",
   country: "", reviews: "", location: "", duration: "", groupSize: "",
-  role: "", verified: "", text: "", icon: "shield", code: "",
+  role: "", verified: "", text: "", icon: "shield",
 }
 
 const FIELD_LABELS: Record<FieldKey, { label: string; placeholder: string; type?: "number" | "textarea" }> = {
@@ -65,51 +77,49 @@ const FIELD_LABELS: Record<FieldKey, { label: string; placeholder: string; type?
   groupSize: { label: "Group size", placeholder: "Max 8 People" },
   role: { label: "Role / Title", placeholder: "VP of Marketing, TechScale" },
   verified: { label: "Verified label", placeholder: "Verified Corporate Account" },
-  text: { label: "Testimonial / Banner copy", placeholder: "Write the quote or promo message…", type: "textarea" },
+  text: { label: "Testimonial copy", placeholder: "Write the customer quote…", type: "textarea" },
   icon: { label: "Icon", placeholder: "" },
-  code: { label: "Promo code", placeholder: "FLYGOLD45" },
 }
 
-export default function AdminCrmPage() {
+function CrmInner() {
   const { catalog, loading } = useCatalog()
-  const [tab, setTab] = useState<CatalogKind>("visa")
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  // Active section tab lives in the URL (?tab=destinations).
+  const tabParam = searchParams.get("tab")
+  const [tab, setTab] = useState<EditableKind>(
+    tabParam && tabParam in TABS ? (tabParam as EditableKind) : "visa"
+  )
   const [form, setForm] = useState(emptyForm)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [error, setError] = useState("")
   const [submitting, setSubmitting] = useState(false)
+
+  // Back/forward navigation: re-sync the tab from the URL.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const kind = tabParam && tabParam in TABS ? (tabParam as EditableKind) : "visa"
+      setTab((cur) => (cur === kind ? cur : kind))
+    }, 0)
+    return () => clearTimeout(t)
+  }, [tabParam])
 
   const config = TABS[tab]
   const items = useMemo(
     () => catalog.filter((c) => c.kind === tab).sort((a, b) => (a.badge || "").localeCompare(b.badge || "")),
     [catalog, tab]
   )
-  const promoItem = useMemo(() => catalog.find((c) => c.kind === "promo") || null, [catalog])
-
-  // Prefill promo single-doc editor when it loads.
-  useEffect(() => {
-    if (tab === "promo" && promoItem && !editingId) {
-      const t = setTimeout(() => {
-        setForm({
-          ...emptyForm,
-          title: promoItem.title || "",
-          subtitle: promoItem.subtitle || "",
-          text: promoItem.text || "",
-          code: promoItem.code || "",
-        })
-      }, 0)
-      return () => clearTimeout(t)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, promoItem])
-
   const set = (key: FieldKey) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }))
 
   const switchTab = (next: string) => {
-    setTab(next as CatalogKind)
+    const kind = next as EditableKind
+    setTab(kind)
     setEditingId(null)
     setForm(emptyForm)
     setError("")
+    // Keep the URL in sync so refresh / back / direct links restore the tab.
+    router.replace(kind === "visa" ? "/admin/crm" : `/admin/crm?tab=${kind}`, { scroll: false })
   }
 
   const startEdit = (item: CatalogItem) => {
@@ -133,7 +143,6 @@ export default function AdminCrmPage() {
       verified: item.verified || "",
       text: item.text || "",
       icon: item.icon || "shield",
-      code: item.code || "",
     })
   }
 
@@ -163,14 +172,10 @@ export default function AdminCrmPage() {
       verified: form.verified.trim() || undefined,
       text: form.text.trim() || undefined,
       icon: form.icon || undefined,
-      code: form.code.trim() || undefined,
     }
     setSubmitting(true)
     try {
-      if (tab === "promo") {
-        if (promoItem) await updateCatalogItem(promoItem.id, { ...base, kind: "promo" })
-        else await createCatalogItem({ ...base, kind: "promo" })
-      } else if (editingId) {
+      if (editingId) {
         await updateCatalogItem(editingId, base)
       } else {
         await createCatalogItem(base)
@@ -185,7 +190,6 @@ export default function AdminCrmPage() {
   }
 
   const remove = async (item: CatalogItem) => {
-    if (!window.confirm(`Delete "${item.title}"?`)) return
     setError("")
     try {
       await deleteCatalogItem(item.id)
@@ -201,7 +205,7 @@ export default function AdminCrmPage() {
   const showFields = config.fields
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div>
         <h1 className="text-2xl font-semibold tracking-[-0.01em]">Content CRM</h1>
         <p className="text-sm text-muted-foreground">
@@ -211,27 +215,25 @@ export default function AdminCrmPage() {
 
       {error && <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-600">{error}</div>}
 
-      <Tabs value={tab} onValueChange={switchTab} className="w-full">
-        <TabsList className="flex w-full flex-wrap justify-start gap-1 bg-slate-200/70 p-1">
-          {(Object.keys(TABS) as CatalogKind[]).map((kind) => {
-            const T = TABS[kind]
-            const TIcon = T.icon
-            return (
-              <TabsTrigger key={kind} value={kind} className="rounded-lg data-[state=active]:bg-white data-[state=active]:text-[#111111]">
-                <TIcon className="mr-1.5 size-3.5" /> {T.label}
-              </TabsTrigger>
-            )
-          })}
-        </TabsList>
+      <PageTabs
+        value={tab}
+        onValueChange={switchTab}
+        className="w-full"
+        items={(Object.keys(TABS) as EditableKind[]).map((kind) => ({
+          value: kind,
+          label: TABS[kind].label,
+          icon: TABS[kind].icon,
+        }))}
+      >
 
-        {(Object.keys(TABS) as CatalogKind[]).map((kind) => {
+        {(Object.keys(TABS) as EditableKind[]).map((kind) => {
           const T = TABS[kind]
           return (
             <TabsContent key={kind} value={kind} className="flex flex-col gap-6">
               <Card className="rounded-xl">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <T.icon className="size-4 text-[#4F46E5]" /> {T.single ? "Edit Promo Banner" : editingId && kind === tab ? "Edit Content" : `Create ${T.label.replace(/s$/, "")}`}
+                    <T.icon className="size-4 text-[#EA580C]" /> {editingId && kind === tab ? "Edit Content" : `Create ${T.label.replace(/s$/, "")}`}
                   </CardTitle>
                   <CardDescription>{T.hint}</CardDescription>
                 </CardHeader>
@@ -261,12 +263,6 @@ export default function AdminCrmPage() {
                           <Field>
                             <FieldLabel htmlFor={`${kind}-verified`}>{FIELD_LABELS.verified.label}</FieldLabel>
                             <Input id={`${kind}-verified`} value={form.verified} onChange={set("verified")} placeholder={FIELD_LABELS.verified.placeholder} />
-                          </Field>
-                        )}
-                        {showFields.includes("code") && (
-                          <Field>
-                            <FieldLabel htmlFor={`${kind}-code`}>{FIELD_LABELS.code.label}</FieldLabel>
-                            <Input id={`${kind}-code`} value={form.code} onChange={set("code")} placeholder={FIELD_LABELS.code.placeholder} />
                           </Field>
                         )}
                         {showFields.includes("icon") && (
@@ -367,7 +363,7 @@ export default function AdminCrmPage() {
                     </FieldGroup>
                     <div className="flex gap-2">
                       <Button type="submit" disabled={submitting}>
-                        <Plus className="size-4" data-icon="inline-start" /> {submitting ? "Saving…" : editingId && kind === tab ? "Save Changes" : T.single ? "Publish Promo" : "Publish Item"}
+                        <Plus className="size-4" data-icon="inline-start" /> {submitting ? "Saving…" : editingId && kind === tab ? "Save Changes" : "Publish Item"}
                       </Button>
                       {editingId && kind === tab && (
                         <Button
@@ -386,11 +382,10 @@ export default function AdminCrmPage() {
                 </CardContent>
               </Card>
 
-              {!T.single && (
-                <Card className="rounded-xl">
+              <Card className="rounded-xl">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <T.icon className="size-4 text-amber-500" /> Published {T.label}
+                      <T.icon className="size-4 text-orange-500" /> Published {T.label}
                     </CardTitle>
                     <CardDescription>{loading ? "Syncing…" : `${items.length} live`}</CardDescription>
                   </CardHeader>
@@ -400,7 +395,7 @@ export default function AdminCrmPage() {
                     ) : items.length === 0 ? (
                       <p className="py-6 text-center text-sm text-muted-foreground">Nothing published yet.</p>
                     ) : (
-                      <Table>
+                      <div className="overflow-x-auto">\n            <Table>
                         <TableHeader>
                           <TableRow className="hover:bg-transparent">
                             <TableHead>Item</TableHead>
@@ -416,7 +411,7 @@ export default function AdminCrmPage() {
                                 <p className="flex items-center gap-2 font-medium">
                                   {item.title}
                                   {item.deal && (
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold text-orange-700">
                                       <Flame className="size-3" /> DEAL
                                     </span>
                                   )}
@@ -425,7 +420,7 @@ export default function AdminCrmPage() {
                               </TableCell>
                               <TableCell>
                                 {item.badge ? (
-                                  <span className="text-xs font-medium text-amber-600">{item.badge}</span>
+                                  <span className="text-xs font-medium text-orange-600">{item.badge}</span>
                                 ) : (
                                   <span className="text-xs text-muted-foreground">—</span>
                                 )}
@@ -440,8 +435,8 @@ export default function AdminCrmPage() {
                                   <span className="text-xs text-muted-foreground">—</span>
                                 )}
                                 {item.rating > 0 && (
-                                  <span className="ml-2 inline-flex items-center gap-0.5 text-xs font-medium text-amber-500">
-                                    <Star className="size-3 fill-amber-400 stroke-amber-400" /> {item.rating}
+                                  <span className="ml-2 inline-flex items-center gap-0.5 text-xs font-medium text-orange-500">
+                                    <Star className="size-3 fill-orange-400 stroke-orange-400" /> {item.rating}
                                   </span>
                                 )}
                               </TableCell>
@@ -450,41 +445,61 @@ export default function AdminCrmPage() {
                                   <Button size="icon-sm" variant="ghost" aria-label={`Edit ${item.title}`} onClick={() => startEdit(item)}>
                                     <Pencil />
                                   </Button>
-                                  <Button size="icon-sm" variant="ghost" aria-label={`Delete ${item.title}`} onClick={() => remove(item)} className="text-muted-foreground hover:text-destructive">
-                                    <Trash2 />
-                                  </Button>
+                                  <AlertDialog>
+                                    <AlertDialogTrigger
+                                      render={
+                                        <Button
+                                          size="icon-sm"
+                                          variant="ghost"
+                                          aria-label={`Delete ${item.title}`}
+                                          className="text-muted-foreground hover:text-destructive"
+                                        />
+                                      }
+                                    >
+                                      <Trash2 />
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                      <AlertDialogHeader>
+                                        <AlertDialogTitle>Delete &ldquo;{item.title}&rdquo;?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                          It disappears from the live landing page immediately. This cannot be undone.
+                                        </AlertDialogDescription>
+                                      </AlertDialogHeader>
+                                      <AlertDialogFooter>
+                                        <AlertDialogCancel>Keep it</AlertDialogCancel>
+                                        <AlertDialogAction
+                                          className="bg-rose-600 text-white hover:bg-rose-700"
+                                          onClick={(e) => {
+                                            e.preventDefault()
+                                            remove(item)
+                                          }}
+                                        >
+                                          Delete permanently
+                                        </AlertDialogAction>
+                                      </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                  </AlertDialog>
                                 </div>
                               </TableCell>
                             </TableRow>
                           ))}
                         </TableBody>
-                      </Table>
+                      </Table>\n            </div>
                     )}
                   </CardContent>
                 </Card>
-              )}
-
-              {T.single && (
-                <Card className="rounded-xl">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Tag className="size-4 text-amber-500" /> Live Promo
-                    </CardTitle>
-                    <CardDescription>
-                      {promoItem ? `${promoItem.title || "Promo"} — code ${promoItem.code || "—"}` : "No promo published yet — the default banner shows."}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Badge variant="secondary" className="text-xs">
-                      One banner, live site-wide below the hero. Save to publish or update.
-                    </Badge>
-                  </CardContent>
-                </Card>
-              )}
             </TabsContent>
           )
         })}
-      </Tabs>
+      </PageTabs>
     </div>
+  )
+}
+
+export default function AdminCrmPage() {
+  return (
+    <Suspense>
+      <CrmInner />
+    </Suspense>
   )
 }

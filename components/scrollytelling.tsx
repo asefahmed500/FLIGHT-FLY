@@ -111,7 +111,7 @@ export function ScrollytellingSection() {
     <section id="how-it-works" className="bg-white py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-12 max-w-2xl">
-          <div className="mb-2.5 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#D97706]">
+          <div className="mb-2.5 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#F97316]">
             <Compass className="h-3.5 w-3.5" /> The FlightFly Way
           </div>
           <h2 className="text-3xl font-semibold tracking-[-0.01em] text-[#111111] sm:text-4xl">
@@ -138,13 +138,13 @@ export function ScrollytellingSection() {
                       onClick={() => jumpToStep(i)}
                       className={`group flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all duration-200 ${
                         isActive
-                          ? "border-amber-400/50 bg-amber-400/10"
+                          ? "border-orange-400/50 bg-orange-400/10"
                           : "border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10"
                       }`}
                     >
                       <span
                         className={`flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                          isActive ? "bg-amber-400 text-slate-950" : isDone ? "bg-emerald-400/20 text-emerald-300" : "bg-white/10 text-slate-400"
+                          isActive ? "bg-orange-400 text-slate-950" : isDone ? "bg-emerald-400/20 text-emerald-300" : "bg-white/10 text-slate-400"
                         }`}
                       >
                         <Icon className="size-4" />
@@ -152,7 +152,7 @@ export function ScrollytellingSection() {
                       <span className="min-w-0">
                         <span
                           className={`block text-[10px] font-semibold uppercase tracking-widest transition-colors ${
-                            isActive ? "text-amber-400" : "text-slate-500"
+                            isActive ? "text-orange-400" : "text-slate-500"
                           }`}
                         >
                           {step.label}
@@ -173,7 +173,7 @@ export function ScrollytellingSection() {
                 {/* Progress rail */}
                 <div className="mt-2 hidden h-1 w-full overflow-hidden rounded-full bg-white/10 lg:block">
                   <div
-                    className="h-full rounded-full bg-amber-400 transition-[width] duration-100"
+                    className="h-full rounded-full bg-orange-400 transition-[width] duration-100"
                     style={{ width: `${Math.round(progress * 100)}%` }}
                   />
                 </div>
@@ -184,7 +184,7 @@ export function ScrollytellingSection() {
                 <div className="relative h-56 w-full overflow-hidden rounded-2xl sm:h-72 lg:h-80">
                   {prevStep && (
                     <img
-                      src={prevStep.image}
+                      src={prevStep.image || undefined}
                       alt=""
                       aria-hidden="true"
                       className="absolute inset-0 h-full w-full object-cover transition-none"
@@ -192,13 +192,13 @@ export function ScrollytellingSection() {
                     />
                   )}
                   <img
-                    src={activeStep.image}
+                    src={activeStep.image || undefined}
                     alt={activeStep.title}
                     className="absolute inset-0 h-full w-full object-cover"
                     style={{ opacity: enterOpacity, transform: `translateY(${enterY}px)` }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-                  <span className="absolute right-4 top-4 rounded-full bg-amber-400/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-950">
+                  <span className="absolute right-4 top-4 rounded-md bg-orange-400/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-950">
                     Step {activeIndex + 1} of {STEPS.length}
                   </span>
                 </div>

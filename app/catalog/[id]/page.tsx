@@ -77,7 +77,7 @@ export default function CatalogDetailPage() {
           <p className="text-5xl" aria-hidden="true">🧭</p>
           <h1 className="text-2xl font-semibold text-[#111111]">This item is no longer available</h1>
           <p className="text-sm text-slate-500">It may have sold out or been removed from our catalog.</p>
-          <Button render={<Link href="/" />} className="mt-2 bg-[#111111] hover:bg-[#4F46E5]">
+          <Button render={<Link href="/" />} className="mt-2 bg-[#111111] hover:bg-[#EA580C]">
             Back to Home
           </Button>
         </div>
@@ -114,9 +114,9 @@ export default function CatalogDetailPage() {
       <div className="flex flex-col gap-10">
         {/* Breadcrumb */}
         <nav className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500">
-          <Link href="/" className="hover:text-[#4F46E5]">Home</Link>
+          <Link href="/" className="hover:text-[#EA580C]">Home</Link>
           <ChevronRight className="h-3 w-3 text-slate-400" />
-          <Link href={BREADCRUMB[item.kind]?.href ?? "/deals"} className="hover:text-[#4F46E5]">
+          <Link href={BREADCRUMB[item.kind]?.href ?? "/deals"} className="hover:text-[#EA580C]">
             {BREADCRUMB[item.kind]?.label ?? "Deals"}
           </Link>
           <ChevronRight className="h-3 w-3 text-slate-400" />
@@ -127,11 +127,11 @@ export default function CatalogDetailPage() {
           {/* Main column */}
           <div className="flex flex-col gap-6 lg:col-span-2">
             <div className="relative overflow-hidden rounded-3xl">
-              <img src={item.image} alt={item.title} className="h-[420px] w-full object-cover" />
+              <img src={item.image || undefined} alt={item.title} className="h-[420px] w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               <div className="absolute left-6 top-6 flex gap-2">
                 <Badge className="bg-white/95 font-semibold text-slate-900">{item.badge}</Badge>
-                {item.deal && <Badge className="bg-amber-500 font-semibold text-white">Limited Deal</Badge>}
+                {item.deal && <Badge className="bg-orange-500 font-semibold text-white">Limited Deal</Badge>}
               </div>
             </div>
 
@@ -141,8 +141,8 @@ export default function CatalogDetailPage() {
                   <h1 className="text-2xl font-semibold tracking-[-0.01em] text-[#111111] sm:text-3xl">{item.title}</h1>
                   {item.subtitle && <p className="mt-1 text-sm font-medium text-slate-500">{item.subtitle}</p>}
                 </div>
-                <div className="flex items-center gap-1 rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-600">
-                  <Star className="h-4 w-4 fill-amber-400 stroke-amber-400" /> {item.rating}
+                <div className="flex items-center gap-1 rounded-xl bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-600">
+                  <Star className="h-4 w-4 fill-orange-400 stroke-orange-400" /> {item.rating}
                   {item.reviews && <span className="font-normal text-slate-400">({item.reviews})</span>}
                 </div>
               </div>
@@ -151,7 +151,7 @@ export default function CatalogDetailPage() {
                 <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {meta.map((m) => (
                     <div key={m.label} className="flex items-center gap-2.5 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
-                      <m.icon className="h-4 w-4 text-[#4F46E5]" />
+                      <m.icon className="h-4 w-4 text-[#EA580C]" />
                       <div>
                         <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">{m.label}</p>
                         <p className="text-sm font-semibold text-slate-800">{m.value}</p>
@@ -191,7 +191,7 @@ export default function CatalogDetailPage() {
                 <div className="grid gap-4 sm:grid-cols-3">
                   {STEPS.map((s) => (
                     <div key={s.n} className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-                      <span className="text-xs font-bold tracking-widest text-[#4F46E5]">{s.n}</span>
+                      <span className="text-xs font-semibold tracking-widest text-[#EA580C]">{s.n}</span>
                       <p className="mt-1.5 text-sm font-semibold text-slate-800">{s.t}</p>
                       <p className="mt-1 text-xs leading-relaxed text-slate-500">{s.d}</p>
                     </div>
@@ -219,13 +219,13 @@ export default function CatalogDetailPage() {
               <div className="flex items-end justify-between">
                 <div>
                   <p className="text-xs font-medium text-slate-400">Starting from</p>
-                  <p className="text-3xl font-semibold text-[#4F46E5]">{item.price}</p>
+                  <p className="text-3xl font-semibold text-[#EA580C]">{item.price}</p>
                   {item.originalPrice && (
                     <p className="text-sm font-medium text-slate-400 line-through">{item.originalPrice}</p>
                   )}
                 </div>
                 {item.deal && (
-                  <Badge className="bg-amber-500 font-semibold text-white">Save up to 25%</Badge>
+                  <Badge className="bg-orange-500 font-semibold text-white">Save up to 25%</Badge>
                 )}
               </div>
 
@@ -240,7 +240,7 @@ export default function CatalogDetailPage() {
                 </div>
                 <div className="mt-2 flex items-center justify-between border-t border-slate-200/80 pt-2.5">
                   <span className="font-semibold text-slate-800">Total due today</span>
-                  <span className="text-lg font-semibold text-[#4F46E5]">{item.price}</span>
+                  <span className="text-lg font-semibold text-[#EA580C]">{item.price}</span>
                 </div>
               </div>
 
@@ -257,7 +257,7 @@ export default function CatalogDetailPage() {
                     type,
                   })
                 }
-                className="mt-5 h-12 w-full bg-[#111111] text-sm font-semibold hover:bg-[#4F46E5]"
+                className="mt-5 h-12 w-full bg-[#111111] text-sm font-semibold hover:bg-[#EA580C]"
               >
                 Book Now — Instant Confirmation
               </Button>
@@ -279,7 +279,7 @@ export default function CatalogDetailPage() {
           <section className="mt-4">
             <div className="mb-5 flex items-end justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#4F46E5]">Keep exploring</p>
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#EA580C]">Keep exploring</p>
                 <h2 className="mt-1 text-xl font-semibold text-[#111111]">Similar {item.kind === "ticket" ? "tickets" : item.kind === "tour" ? "tours" : "services"}</h2>
               </div>
             </div>

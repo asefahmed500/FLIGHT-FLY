@@ -56,8 +56,8 @@ export function AppNewsletter() {
     <section id="app-newsletter" className="py-20 bg-[#111111] text-white relative overflow-hidden">
       
       {/* Decorative ambient lighting */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-[#4F46E5]/25 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#D97706]/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-0 w-96 h-96 bg-[#EA580C]/25 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#F97316]/15 rounded-full blur-3xl pointer-events-none" />
       <Stardust />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -67,7 +67,7 @@ export function AppNewsletter() {
           {/* Left Column: App Promo */}
           <div className="lg:col-span-6 bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-xl p-8 sm:p-10 rounded-3xl border border-white/15 flex flex-col justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-medium uppercase tracking-wider mb-4 border border-amber-400/30">
+              <div className="inline-flex items-center gap-2 rounded-md bg-orange-400/20 px-3 py-1 text-orange-300 text-xs font-medium uppercase tracking-wider mb-4 border border-orange-400/30">
                 <Plane className="w-3.5 h-3.5" /> Travel Smarter With FlightFly
               </div>
 
@@ -95,9 +95,9 @@ export function AppNewsletter() {
             </div>
 
           {/* Right Column: VIP Newsletter */}
-          <div className="lg:col-span-6 bg-gradient-to-br from-[#4F46E5]/40 to-[#111111] p-8 sm:p-10 rounded-3xl border border-blue-500/30 flex flex-col justify-between">
+          <div className="lg:col-span-6 bg-gradient-to-br from-[#EA580C]/40 to-[#111111] p-8 sm:p-10 rounded-3xl border border-orange-500/30 flex flex-col justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-medium uppercase tracking-wider mb-4 border border-blue-400/30">
+              <div className="inline-flex items-center gap-2 rounded-md bg-orange-500/20 px-3 py-1 text-orange-300 text-xs font-medium uppercase tracking-wider mb-4 border border-orange-400/30">
                 <Mail className="w-3.5 h-3.5" /> VIP Travel Privilege Club
               </div>
 
@@ -140,7 +140,7 @@ export function AppNewsletter() {
                   />
                 </div>
                 {errors.email && (
-                  <p className="text-xs text-amber-300 font-medium">{errors.email.message}</p>
+                  <p className="text-xs text-orange-300 font-medium">{errors.email.message}</p>
                 )}
                 {serverError && !errors.email && (
                   <p className="text-xs text-rose-300 font-medium" role="alert">{serverError}</p>
@@ -149,7 +149,7 @@ export function AppNewsletter() {
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full h-12 bg-[#D97706] hover:bg-[#B45309] text-white font-semibold text-sm rounded-xl shadow-lg transition-all flex items-center justify-center gap-2"
+                  className="w-full h-12 bg-[#F97316] hover:bg-[#C2410C] text-white font-semibold text-sm rounded-xl shadow-lg transition-all flex items-center justify-center gap-2"
                 >
                   {isSubmitting ? "Joining…" : "Join the VIP Digest"} <ArrowRight className="w-4 h-4" />
                 </Button>
