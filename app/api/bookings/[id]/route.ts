@@ -32,6 +32,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     }
   }
 
+  // Idempotent: a repeated PATCH to the same status must not re-notify the
+  // customer or rewrite the row.
+  if (booking.status === status) {
+    return NextResponse.json({ id: booking.id, status: booking.status })
+  }
+
   const updated = await db.booking.update({ where: { id }, data: { status } })
 
   // Notify the customer about their booking status change.

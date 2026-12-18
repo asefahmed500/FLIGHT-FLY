@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ShieldCheck, ShieldOff, Search, Users as UsersIcon, Crown, User as UserIcon } from "lucide-react"
 import { DataErrorBanner } from "@/components/data-error-banner"
@@ -124,10 +124,12 @@ function UsersInner() {
             </CardTitle>
             <CardDescription>{loading ? "Syncing…" : `${visible.length} account(s)`}</CardDescription>
           </div>
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name or email…" className="h-10 pl-9" />
-          </div>
+          <InputGroup className="h-10 w-full sm:w-72">
+            <InputGroupAddon>
+              <Search />
+            </InputGroupAddon>
+            <InputGroupInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name or email…" />
+          </InputGroup>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -136,7 +138,8 @@ function UsersInner() {
               <Skeleton className="h-12 w-full" />
             </div>
           ) : (
-            <div className="overflow-x-auto">\n            <Table>
+            <div className="overflow-x-auto">
+            <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>User</TableHead>
@@ -185,7 +188,8 @@ function UsersInner() {
                   </TableRow>
                 )}
               </TableBody>
-            </Table>\n            </div>
+            </Table>
+            </div>
           )}
         </CardContent>
       </Card>

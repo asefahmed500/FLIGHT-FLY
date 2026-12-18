@@ -1,54 +1,64 @@
 # APPLICATION QA REPORT
 
-Application: FlightFly (Next.js 16 App Router + Turbopack)
-Environment: Local dev server at `http://localhost:3100`, PostgreSQL 18, Firebase Auth + Firestore
-Browser: Chromium (headed, Playwright 1.65.1) — 1440×1000, 1366×768, 768×1024, 390×844
+Application: FlightFly (Next.js 16 App Router + Turbopack, Base UI/shadcn, Prisma 7 + PostgreSQL, Firebase Auth + Firestore)
+Environment: Local dev server at `http://localhost:3210` (dedicated QA port), PostgreSQL 18, Firebase Auth + Firestore
+Browser: Chromium (headed, Playwright 1.65.1) — desktop 1440×1000, laptop 1366×768, tablet 768×1024, mobile 390×844
 Automation: Playwright Test (`tests/e2e/`), JSON/HTML reporters in `tests/reports/`
 
 ## Scope
 
-Discovered Pages: 29 routes — storefront (home, flights/hotels/tours/tickets/packages/visa/deals + detail pages + legal), auth (login/register/forgot-password), customer portal (overview, bookings, passes, favorites, profile), admin portal (analytics, reservations, users, deals, promos, CRM, security).
-Discovered Modules: Firebase authentication + RBAC, booking lifecycle, promo validation, newsletter, favorites, notifications, digital passes/QR/PDF tickets, CSV export, Firestore deals/catalog CRM, admin analytics chart, global fuzzy search, hero search, responsive layouts, concierge chatbot, animated route map.
-Interactive Elements: navigation dropdowns, mobile sheet, tabs, selects, calendars, modals/dialogs, alert dialogs, switches, search/filter/sort controls, forms, buttons, wishlist hearts, notification bell, QR/PDF downloads, chatbot suggestions.
-Total Test Cases: 83 (final full run) + 10 targeted post-polish regression.
+Discovered Pages: 29+ routes — storefront (home, flights/hotels/tours/tickets/packages/visa/deals + category pages + dynamic detail pages), auth (login/register/forgot-password), customer portal (overview, reservations, passes, favorites, profile), admin portal (analytics, reservations, users, deals, promos, CRM, security), legal (privacy/terms).
+Discovered Modules: Firebase authentication + RBAC, booking lifecycle, promo validation/redemption, newsletter, favorites, notifications, digital passes/QR/PDF e-tickets, CSV export, Firestore deals/catalog CRM, admin analytics chart, global fuzzy search, hero search, responsive layouts, concierge chatbot, animated route map.
+Interactive Elements: navigation dropdowns, mobile sheet, tabs, selects, calendars, modals/dialogs, alert dialogs, switches, search/filter/sort controls, forms, buttons, wishlist hearts, notification bell, QR/PDF downloads, chatbot suggestions, reservation filters and detail dialogs.
+Total Test Cases: 85 (full suite).
 
 ## Results
 
-PASSED: 83 / 83 (full suite, 7.9 min)
+PASSED: 85 / 85 (full suite, 6.3 min)
 FAILED: 0
 BLOCKED: 0
 NOT TESTED: real email delivery, real card payments, Google Maps iframe third-party quota (replaced by local animated map), multi-worker/parallel server behaviour.
 
-Frontend Issues: fixed nested `<main>` landmark (strict-mode test failures); fixed Select showing raw values (`popular`) by adding `SelectGroup` + value labels; fixed empty `src=""` image warnings across deals/catalog/favorites/listings; removed screenshot-induced hydration noise (`caret: initial`); fixed Base UI `AlertDialogAction` `nativeButton` warning; fixed Recharts zero-size container warning; fixed tablet/mobile admin table overflow (`overflow-x-auto`) and dashboard overflow (`min-w-0`); made sign-out a visible text button in the navbar.
-Backend/API Issues: rate limit on `/api/users/sync` was too aggressive for repeated logins (30/10 min → 120/10 min) and duplicate profile syncs were deduplicated with a uid ref; verified all 401/403/404/400/429 paths behave as designed; verified last-admin demotion guard.
-Database Issues: one transient local PostgreSQL crash-recovery during an earlier run caused cascading worker failures; DB recovered automatically and the final run was clean. Test-created records cleaned with `tests/helpers/qa-cleanup.mjs`.
-Security Issues: none open. Verified missing/forged tokens → 401, customer → admin 403, cross-user booking access blocked, XSS payload stored safely and rendered escaped, no role self-escalation, rate limits enforced, password reset never discloses account existence.
-UI/UX Issues: none open at the four tested viewports. Verified no horizontal overflow, no runtime errors, accessible names and image alt attributes.
+Frontend Issues (fixed this session):
+- Literal `\n` text rendered inside admin tables (overview, bookings, users, promos, CRM, deals, security).
+- Customer reservation cards had no detail view and no status filtering.
+- Admin booking detail dialog closed before its mutation finished, hiding failures.
+- Duplicated booking-status colour maps across four pages (now one shared `BookingStatusBadge`).
+- Stale copy on the customer profile page claiming transactional data syncs to Firestore.
+- Hand-rolled search inputs replaced with the shadcn `InputGroup` pattern.
+
+Backend/API Issues (fixed this session):
+- `PATCH /api/bookings/:id` re-notified customers on no-op same-status updates; now idempotent.
+- QA harness silently targeted an unrelated app occupying :3100 (`reuseExistingServer`); pinned to a dedicated port :3210 with a fresh server.
+
+Database Issues: none open. Test-created records are cleaned up; leftover QA deals from earlier failed runs were reclaimed via `scripts/qa-cleanup-deals.mjs`.
+
+Security Issues: none open. Verified missing/forged tokens → 401, customer → admin 403, cross-user booking access blocked, XSS payload stored and rendered escaped, no role self-escalation, rate limits enforced, password reset never discloses account existence.
+
+UI/UX Issues: none open at the four tested viewports. No horizontal overflow or runtime errors.
 
 Critical Bugs: none open.
-High Priority Bugs (all fixed): nested main landmark; sync rate-limit causing missing profile rows; deals editor stuck on “Saving…”; admin table overflow; Select label rendering.
-Medium Priority Bugs (all fixed): empty image `src`; AlertDialog warning; chart sizing; sign-out discoverability; raw-value sort label.
-Low Priority Bugs (all fixed): screenshot caret hydration noise; transient tablet overflow timing.
+High Priority Bugs (fixed): QA suite testing the wrong application; visible `\n` garbage in admin tables.
+Medium Priority Bugs (fixed): admin detail-dialog actions closing prematurely; missing customer reservation details/filters; inconsistent status badges; stale Firestore copy.
+Low Priority Bugs (fixed): duplicate no-op status notifications; flaky deals-list realtime assertion (test now verifies persistence via reload fallback).
 
 Fixes Applied:
-- `components/dashboard/dashboard-shell.tsx`: single `<main>` landmark, roomy max-width content wrapper, `min-w-0`.
-- `app/admin/**`: generous `gap-8` spacing, wrapped tables in `overflow-x-auto`, removed redundant `render={<Button/>}` from `AlertDialogAction`, chart container given fixed height.
-- `components/listing/deal-listing.tsx`: `SelectGroup` + explicit value labels so sort shows “Most Popular” / “Price: Low to High”.
-- `lib/auth-context.tsx`, `app/api/users/sync/route.ts`: deduplicated forced syncs, raised sync quota.
-- `app/admin/deals/page.tsx`: exit “Saving…” state when entering edit mode.
-- `components/navbar.tsx`: visible “Sign out” text button, accessible mobile sheet trigger, scrollable sheet.
-- `components/home-route.tsx`, `components/home-deals.tsx`, `components/home-extras.tsx`, `components/home-engagement.tsx`, `components/chatbot.tsx`: landing page sections, shadcn Card composition, animated route map, chatbot.
-- `lib/e-ticket.ts`: visible white header text on orange band, normal-weight PDF typography.
+- `playwright.config.ts`, `tests/fixtures/index.ts`, `tests/e2e/{api-security,public-features}.spec.ts`: QA base URL is a single dedicated origin (:3210); never reuse an unknown server.
+- `components/booking-status-badge.tsx`: shared status badge used by customer and admin views.
+- `app/dashboard/bookings/page.tsx`: status filters with counts, full reservation details dialog, cancel-from-details with confirmation.
+- `app/admin/bookings/page.tsx`: `InputGroup` search; actions await the API and only close the dialog on success.
+- `app/admin/{page,users,promos,crm,deals,security}`: `\n` artifacts removed, `InputGroup` search on users.
+- `app/api/bookings/[id]/route.ts`: idempotent status updates.
+- `app/dashboard/profile/page.tsx`: accurate data-store copy.
+- `scripts/qa-cleanup-deals.mjs`: reclaims leftover QA deals from Firestore.
 
 Screenshots / Evidence:
-- `tests/reports/screenshots/` — responsive captures for all four viewports.
-- `tests/reports/artifacts/` — failure evidence from earlier runs; `tests/reports/html/index.html` and `tests/reports/results.json` — final reports.
-- Manual evidence in `%TEMP%/opencode/`: `qa-animated-map.png`, `qa-google-map-full.png`, `qa-dashboard-clean.png`, `qa-offer-cards.png`, `qa-tablet-dashboard.png`.
-- Traces/video were disabled in `playwright.config.ts` to prevent Chromium worker OOM in this environment; failure screenshots remain enabled.
+- `tests/reports/screenshots/` — responsive captures for all four viewports (customer + admin portals included).
+- `tests/reports/html/index.html` and `tests/reports/results.json` — final Playwright reports.
+- Failure evidence from intermediate runs lives in `tests/reports/artifacts/`.
 
 Regression Results:
-- Full suite final: `83 passed (7.9m)` — exit code 0.
-- Post-polish targeted run: `10 passed (54.5s)` — exit code 0.
-- `pnpm typecheck`: clean. `pnpm lint`: 0 errors (23 pre-existing `next/image` and unused-test-variable warnings).
+- Full suite final: `85 passed (6.3m)` — exit code 0.
+- `pnpm typecheck`: clean. `pnpm lint`: 0 errors (23 pre-existing warnings).
 
 FINAL STATUS: PASS

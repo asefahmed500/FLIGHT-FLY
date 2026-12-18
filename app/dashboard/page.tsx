@@ -11,13 +11,7 @@ import { StatCard } from "@/components/stat-card"
 import { DataErrorBanner } from "@/components/data-error-banner"
 import { Ticket, ArrowRight, Plane, Wallet, CalendarDays, Sparkles, QrCode } from "lucide-react"
 import { FlightFlyMark } from "@/components/icons"
-
-const STATUS_STYLES: Record<string, string> = {
-  pending: "bg-orange-50 text-orange-700 border-orange-200",
-  approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  rejected: "bg-rose-50 text-rose-700 border-rose-200",
-  cancelled: "bg-slate-100 text-slate-600 border-slate-200",
-}
+import { BookingStatusBadge } from "@/components/booking-status-badge"
 
 function parsePrice(value: string | undefined | null): number {
   if (!value) return 0
@@ -174,7 +168,7 @@ export default function DashboardOverviewPage() {
                     <div className="flex items-center gap-2">
                       <Badge variant="secondary" className="text-[10px]">{b.itemType}</Badge>
                       <span className="font-mono text-xs text-muted-foreground">{b.refId}</span>
-                      <Badge variant="outline" className={STATUS_STYLES[b.status]}>{b.status}</Badge>
+                      <BookingStatusBadge status={b.status} />
                     </div>
                     <p className="mt-1 truncate font-semibold">{b.itemTitle}</p>
                     <p className="text-xs text-muted-foreground">

@@ -187,13 +187,9 @@ test.describe("Booking CRUD lifecycle (UI → API → PostgreSQL → UI)", () =>
     await page.getByText("View My Booking").first().click()
     await expect(page.getByText(created.refId)).toBeVisible()
 
-    const card = page
-      .locator("div")
-      .filter({ hasText: created.refId })
-      .filter({ has: page.getByRole("button", { name: "Cancel", exact: true }) })
-      .last()
-    await expect(card).toBeVisible({ timeout: 20_000 })
-    await card.getByRole("button", { name: "Cancel", exact: true }).click()
+    const cancelButton = page.getByRole("button", { name: `Cancel reservation ${created.refId}` })
+    await expect(cancelButton).toBeVisible({ timeout: 20_000 })
+    await cancelButton.click()
     await page.getByRole("button", { name: "Yes, cancel it" }).click()
     await expect.poll(async () => (await bookingByRef(created.refId))?.status).toBe("cancelled")
 

@@ -58,7 +58,7 @@ export const test = base.extend<QaFixtures>({
     await use(async (role: Role) => {
       const { email, password } = CREDENTIALS[role]
       const token = await getIdToken(email, password)
-      const baseURL = process.env.QA_BASE_URL || "http://localhost:3100"
+      const baseURL = process.env.QA_BASE_URL || "http://localhost:3210"
       return (path: string, init: RequestInit = {}) =>
         fetch(new URL(path, baseURL).toString(), {
           ...init,

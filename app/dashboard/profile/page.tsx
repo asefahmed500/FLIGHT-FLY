@@ -105,7 +105,7 @@ export default function DashboardProfilePage() {
       <Card className="rounded-xl">
         <CardHeader>
           <CardTitle>Profile</CardTitle>
-          <CardDescription>Update your display name — synced to Firestore instantly.</CardDescription>
+          <CardDescription>Update your display name — synced to your account instantly.</CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup>
@@ -147,7 +147,7 @@ export default function DashboardProfilePage() {
       <Card className="rounded-xl">
         <CardHeader>
           <CardTitle>Security Details</CardTitle>
-          <CardDescription>Managed by Firebase Authentication &amp; Firestore rules.</CardDescription>
+          <CardDescription>Owned by Firebase Authentication and enforced by server-side role checks.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/60 px-4 py-3">

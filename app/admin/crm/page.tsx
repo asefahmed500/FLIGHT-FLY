@@ -395,7 +395,8 @@ function CrmInner() {
                     ) : items.length === 0 ? (
                       <p className="py-6 text-center text-sm text-muted-foreground">Nothing published yet.</p>
                     ) : (
-                      <div className="overflow-x-auto">\n            <Table>
+                      <div className="overflow-x-auto">
+            <Table>
                         <TableHeader>
                           <TableRow className="hover:bg-transparent">
                             <TableHead>Item</TableHead>
@@ -484,7 +485,8 @@ function CrmInner() {
                             </TableRow>
                           ))}
                         </TableBody>
-                      </Table>\n            </div>
+                      </Table>
+            </div>
                     )}
                   </CardContent>
                 </Card>

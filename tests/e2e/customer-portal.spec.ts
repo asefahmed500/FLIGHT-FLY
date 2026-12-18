@@ -122,6 +122,68 @@ test.describe("Customer portal", () => {
     }).toBe(original || "VIP Traveler")
   })
 
+  test("reservation filters and the details dialog expose persisted booking data", async ({
+    page,
+    loginAs,
+  }) => {
+    await loginAs("customer")
+    await page.goto("/dashboard/bookings")
+
+    // Filter chips narrow the list without losing the live counts.
+    await page.getByRole("button", { name: /^approved/ }).first().click()
+    await expect(page.getByRole("button", { name: /^approved/ }).first()).toBeVisible()
+
+    await page.getByRole("button", { name: /^all/ }).first().click()
+    const details = page.getByRole("button", { name: /^View reservation/ }).first()
+    if (!(await details.count())) {
+      test.info().annotations.push({ type: "blocked", description: "Demo customer has no reservations" })
+      return
+    }
+    await details.click()
+    const dialog = page.getByRole("dialog")
+    await expect(dialog).toBeVisible()
+    for (const label of ["Confirmation Email", "Travel Date", "Payment"]) {
+      await expect(dialog.getByText(label, { exact: false }).first()).toBeVisible()
+    }
+    await dialog.getByRole("button", { name: "Close" }).click()
+    await expect(dialog).toHaveCount(0)
+  })
+
+  test("cancelling from the details dialog persists to Postgres and is restorable", async ({
+    page,
+    loginAs,
+  }) => {
+    const customer = await userByEmail(CREDENTIALS.customer.email)
+    const pending = await dbQuery<{ id: string; refId: string; status: string }>(
+      'SELECT "id", "refId", "status" FROM "Booking" WHERE "userId" = $1 AND "status" = \'pending\' ORDER BY "createdAt" DESC LIMIT 1',
+      [customer.uid]
+    )
+    if (!pending.length) {
+      test.info().annotations.push({ type: "blocked", description: "No pending booking to cancel" })
+      return
+    }
+    const booking = pending[0]
+
+    try {
+      await loginAs("customer")
+      await page.goto("/dashboard/bookings")
+      await page.getByRole("button", { name: new RegExp(`^View reservation ${booking.refId}`) }).click()
+
+      const dialog = page.getByRole("dialog")
+      await dialog.getByRole("button", { name: /Cancel reservation/i }).click()
+      const confirm = page.getByRole("alertdialog")
+      await expect(confirm).toBeVisible()
+      await confirm.getByRole("button", { name: /Yes, cancel it/i }).click()
+
+      await expect
+        .poll(async () => (await dbQuery<{ status: string }>('SELECT "status" FROM "Booking" WHERE "id" = $1', [booking.id]))[0]?.status)
+        .toBe("cancelled")
+    } finally {
+      // Restore the demo booking so later tests keep their fixture.
+      await dbQuery('UPDATE "Booking" SET "status" = $1 WHERE "id" = $2', ["pending", booking.id])
+    }
+  })
+
   test("notification bell shows live API data and marking one read updates Postgres", async ({
     page,
     loginAs,

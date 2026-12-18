@@ -5,10 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useAllBookings, setBookingStatus, deleteBooking } from "@/lib/app-data"
 import { useAuth } from "@/lib/auth-context"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Separator } from "@/components/ui/separator"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
@@ -25,6 +24,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Check, X, Ban, Trash2, Search, FileText, Eye, Download, ChevronLeft, ChevronRight, Phone, Mail, CalendarDays, Users, Globe2, FileBadge, CreditCard, MessageSquare } from "lucide-react"
 import { DataErrorBanner } from "@/components/data-error-banner"
+import { BookingStatusBadge } from "@/components/booking-status-badge"
 import type { Booking, BookingStatus } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -33,26 +33,11 @@ type StatusFilter = (typeof STATUS_OPTIONS)[number]
 
 const PAGE_SIZE = 25
 
-const STATUS_STYLES: Record<string, string> = {
-  pending: "bg-orange-50 text-orange-700 border-orange-200",
-  approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  rejected: "bg-rose-50 text-rose-700 border-rose-200",
-  cancelled: "bg-slate-100 text-slate-600 border-slate-200",
-}
-
 const STATUS_DOT: Record<string, string> = {
   pending: "bg-orange-500",
   approved: "bg-emerald-500",
   rejected: "bg-rose-500",
   cancelled: "bg-slate-400",
-}
-
-function statusBadge(status: string) {
-  return (
-    <Badge variant="outline" className={cn("capitalize", STATUS_STYLES[status])}>
-      {status}
-    </Badge>
-  )
 }
 
 function BookingsInner() {
@@ -113,14 +98,17 @@ function BookingsInner() {
     [visible, page]
   )
 
-  const act = (b: Booking, status: BookingStatus) => async () => {
+  // Resolves true on success so dialogs only close after the mutation landed.
+  const act = async (b: Booking, status: BookingStatus): Promise<boolean> => {
     setBusy(b.id)
     setError("")
     try {
       await setBookingStatus(user!, b.id, status)
       refresh()
+      return true
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update booking status.")
+      return false
     } finally {
       setBusy(null)
     }
@@ -191,7 +179,7 @@ function BookingsInner() {
             className="bg-slate-700 text-white hover:bg-slate-800"
             onClick={(e) => {
               e.preventDefault()
-              act(b, "cancelled")()
+              act(b, "cancelled")
             }}
           >
             Cancel booking
@@ -266,15 +254,16 @@ function BookingsInner() {
               {loading ? "Syncing…" : `${visible.length} shown · ${total} total`}
             </CardDescription>
           </div>
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <Input
+          <InputGroup className="h-9 w-full sm:w-72">
+            <InputGroupAddon>
+              <Search />
+            </InputGroupAddon>
+            <InputGroupInput
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search ref, customer, item…"
-              className="h-9 pl-9"
             />
-          </div>
+          </InputGroup>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -285,7 +274,8 @@ function BookingsInner() {
             </div>
           ) : (
             <>
-              <div className="overflow-x-auto">\n            <Table>
+              <div className="overflow-x-auto">
+            <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     <TableHead>Ref</TableHead>
@@ -325,7 +315,7 @@ function BookingsInner() {
                           <span className="font-semibold text-emerald-600">{b.finalPrice || b.price}</span>
                         )}
                       </TableCell>
-                      <TableCell>{statusBadge(b.status)}</TableCell>
+                      <TableCell><BookingStatusBadge status={b.status} /></TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1">
                           <Button
@@ -339,10 +329,10 @@ function BookingsInner() {
                           </Button>
                           {b.status === "pending" && (
                             <>
-                              <Button size="sm" onClick={act(b, "approved")} disabled={busy === b.id} className="h-8 bg-emerald-600 hover:bg-emerald-700">
+                              <Button size="sm" onClick={() => act(b, "approved")} disabled={busy === b.id} className="h-8 bg-emerald-600 hover:bg-emerald-700">
                                 <Check className="size-3.5" data-icon="inline-start" /> Approve
                               </Button>
-                              <Button size="sm" variant="outline" onClick={act(b, "rejected")} disabled={busy === b.id} className="h-8 border-rose-200 text-rose-600 hover:bg-rose-50">
+                              <Button size="sm" variant="outline" onClick={() => act(b, "rejected")} disabled={busy === b.id} className="h-8 border-rose-200 text-rose-600 hover:bg-rose-50">
                                 <X className="size-3.5" data-icon="inline-start" /> Reject
                               </Button>
                             </>
@@ -404,7 +394,8 @@ function BookingsInner() {
                     </TableRow>
                   )}
                 </TableBody>
-              </Table>\n            </div>
+              </Table>
+            </div>
 
               {/* Pagination */}
               {pageCount > 1 && (
@@ -437,7 +428,7 @@ function BookingsInner() {
                   <DialogTitle className="text-lg font-semibold tracking-[-0.01em] text-white">
                     {detail.refId}
                   </DialogTitle>
-                  {statusBadge(detail.status)}
+                  <BookingStatusBadge status={detail.status} />
                 </div>
                 <DialogDescription className="text-sm text-slate-300">
                   {detail.itemTitle} · <span className="uppercase">{detail.itemType}</span>
@@ -498,17 +489,17 @@ function BookingsInner() {
 
                 {detail.status === "pending" && (
                   <div className="flex gap-2">
-                    <Button size="sm" className="h-8 flex-1 bg-emerald-600 hover:bg-emerald-700" onClick={() => { act(detail, "approved")(); setDetail(null) }}>
+                    <Button size="sm" className="h-8 flex-1 bg-emerald-600 hover:bg-emerald-700" onClick={async () => { if (await act(detail, "approved")) setDetail(null) }}>
                       <Check data-icon="inline-start" /> Approve
                     </Button>
-                    <Button size="sm" variant="outline" className="h-8 flex-1 border-rose-200 text-rose-600 hover:bg-rose-50" onClick={() => { act(detail, "rejected")(); setDetail(null) }}>
+                    <Button size="sm" variant="outline" className="h-8 flex-1 border-rose-200 text-rose-600 hover:bg-rose-50" onClick={async () => { if (await act(detail, "rejected")) setDetail(null) }}>
                       <X data-icon="inline-start" /> Reject
                     </Button>
                   </div>
                 )}
                 {(detail.status === "pending" || detail.status === "approved") && (
                   <div className="flex">
-                    <Button size="sm" variant="outline" className="h-8 w-full border-slate-200 text-slate-600 hover:bg-slate-50" onClick={() => { act(detail, "cancelled")(); setDetail(null) }}>
+                    <Button size="sm" variant="outline" className="h-8 w-full border-slate-200 text-slate-600 hover:bg-slate-50" onClick={async () => { if (await act(detail, "cancelled")) setDetail(null) }}>
                       <Ban data-icon="inline-start" /> Cancel booking
                     </Button>
                   </div>

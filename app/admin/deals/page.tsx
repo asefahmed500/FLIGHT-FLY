@@ -213,7 +213,8 @@ export default function AdminDealsPage() {
               <Skeleton className="h-12 w-full" />
             </div>
           ) : (
-            <div className="overflow-x-auto">\n            <Table>
+            <div className="overflow-x-auto">
+            <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Deal</TableHead>
@@ -304,7 +305,8 @@ export default function AdminDealsPage() {
                   </TableRow>
                 )}
               </TableBody>
-            </Table>\n            </div>
+            </Table>
+            </div>
           )}
         </CardContent>
       </Card>

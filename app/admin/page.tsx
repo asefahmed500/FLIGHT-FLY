@@ -11,7 +11,7 @@ import { DataErrorBanner } from "@/components/data-error-banner"
 import { DollarSign, FileText, Users, ShieldCheck, ArrowRight, Check, X, CheckCircle2, Hourglass } from "lucide-react"
 import { useAllBookings, useUsers, setBookingStatus } from "@/lib/app-data"
 import { useAuth } from "@/lib/auth-context"
-import { cn } from "@/lib/utils"
+import { BookingStatusBadge } from "@/components/booking-status-badge"
 import { useState } from "react"
 import type { Booking } from "@/lib/types"
 import {
@@ -268,7 +268,8 @@ export default function AdminOverviewPage() {
           ) : bookings.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">No reservations yet.</p>
           ) : (
-            <div className="overflow-x-auto">\n            <Table>
+            <div className="overflow-x-auto">
+            <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Ref</TableHead>
@@ -301,23 +302,13 @@ export default function AdminOverviewPage() {
                         )}
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant="outline"
-                          className={cn(
-                            "capitalize",
-                            b.status === "approved" && "bg-emerald-50 text-emerald-700 border-emerald-200",
-                            b.status === "pending" && "bg-orange-50 text-orange-700 border-orange-200",
-                            b.status === "rejected" && "bg-rose-50 text-rose-700 border-rose-200",
-                            b.status === "cancelled" && "bg-slate-100 text-slate-600 border-slate-200"
-                          )}
-                        >
-                          {b.status}
-                        </Badge>
+                        <BookingStatusBadge status={b.status} />
                       </TableCell>
                     </TableRow>
                   ))}
               </TableBody>
-            </Table>\n            </div>
+            </Table>
+            </div>
           )}
         </CardContent>
       </Card>

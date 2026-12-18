@@ -103,7 +103,8 @@ export default function AdminSecurityPage() {
           {loading ? (
             <Skeleton className="h-24 w-full" />
           ) : (
-            <div className="overflow-x-auto">\n            <Table>
+            <div className="overflow-x-auto">
+            <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Name</TableHead>
@@ -124,7 +125,8 @@ export default function AdminSecurityPage() {
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>\n            </div>
+            </Table>
+            </div>
           )}
         </CardContent>
       </Card>

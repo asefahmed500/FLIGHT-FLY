@@ -222,7 +222,8 @@ export default function AdminPromosPage() {
               No promo codes yet — create one above or run <code className="rounded bg-muted px-1">node scripts/seed-promos.mjs</code>.
             </p>
           ) : (
-            <div className="overflow-x-auto">\n            <Table>
+            <div className="overflow-x-auto">
+            <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Code</TableHead>
@@ -297,7 +298,8 @@ export default function AdminPromosPage() {
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>\n            </div>
+            </Table>
+            </div>
           )}
         </CardContent>
       </Card>

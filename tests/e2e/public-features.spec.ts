@@ -60,7 +60,7 @@ test.describe("Storefront interactive features", () => {
     expect(rows).toHaveLength(1)
 
     // Re-subscribing is idempotent at the API level.
-    const res = await fetch(new URL("/api/newsletter", "http://localhost:3100"), {
+    const res = await fetch(new URL("/api/newsletter", process.env.QA_BASE_URL || "http://localhost:3210"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
