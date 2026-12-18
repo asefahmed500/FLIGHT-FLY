@@ -1,0 +1,9 @@
+# Never upload local secrets to a deployment. Configure environment
+# variables in the Vercel project settings instead.
+.env
+.env.*
+!.env.example
+
+# QA suite and its screenshots/reports are not part of the app.
+tests/
+playwright.config.ts
